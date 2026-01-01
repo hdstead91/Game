@@ -1,4 +1,5 @@
 import { useVisionGame, GameMode, ColorMode } from "@/lib/stores/useVisionGame";
+import { useAudio } from "@/lib/stores/useAudio";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -44,6 +45,33 @@ export function SettingsPanel() {
     setSessionTime,
     startGame
   } = useVisionGame();
+  
+  const { playClick } = useAudio();
+  
+  const handleModeChange = (v: string) => {
+    playClick();
+    setMode(v as GameMode);
+  };
+  
+  const handleColorModeChange = (v: string) => {
+    playClick();
+    setColorMode(v as ColorMode);
+  };
+  
+  const handleTargetScaleChange = (v: string) => {
+    playClick();
+    setTargetScale(parseFloat(v));
+  };
+  
+  const handleSessionTimeChange = (v: string) => {
+    playClick();
+    setSessionTime(parseInt(v));
+  };
+  
+  const handleStartGame = () => {
+    playClick();
+    startGame();
+  };
 
   return (
     <div style={{
@@ -76,7 +104,7 @@ export function SettingsPanel() {
       
       <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
         <SettingRow label="Training Mode" color="#FF6B9D" bgColor="rgba(255,107,157,0.15)">
-          <Select value={mode} onValueChange={(v) => setMode(v as GameMode)}>
+          <Select value={mode} onValueChange={handleModeChange}>
             <SelectTrigger 
               className="text-white font-bold text-base"
               style={{
@@ -98,7 +126,7 @@ export function SettingsPanel() {
         </SettingRow>
 
         <SettingRow label="Color Mode" color="#00D4FF" bgColor="rgba(0,212,255,0.15)">
-          <Select value={colorMode} onValueChange={(v) => setColorMode(v as ColorMode)}>
+          <Select value={colorMode} onValueChange={handleColorModeChange}>
             <SelectTrigger 
               className="text-white font-bold text-base"
               style={{
@@ -119,7 +147,7 @@ export function SettingsPanel() {
         </SettingRow>
 
         <SettingRow label="Target Size" color="#7CFF6B" bgColor="rgba(124,255,107,0.15)">
-          <Select value={targetScale.toString()} onValueChange={(v) => setTargetScale(parseFloat(v))}>
+          <Select value={targetScale.toString()} onValueChange={handleTargetScaleChange}>
             <SelectTrigger 
               className="text-white font-bold text-base"
               style={{
@@ -141,7 +169,7 @@ export function SettingsPanel() {
         </SettingRow>
 
         <SettingRow label="Session Time" color="#FFE066" bgColor="rgba(255,224,102,0.15)">
-          <Select value={sessionTime.toString()} onValueChange={(v) => setSessionTime(parseInt(v))}>
+          <Select value={sessionTime.toString()} onValueChange={handleSessionTimeChange}>
             <SelectTrigger 
               className="text-white font-bold text-base"
               style={{
@@ -166,7 +194,7 @@ export function SettingsPanel() {
       </div>
 
       <Button 
-        onClick={startGame} 
+        onClick={handleStartGame} 
         style={{
           width: "100%",
           marginTop: "22px",

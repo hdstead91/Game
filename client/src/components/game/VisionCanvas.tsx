@@ -116,23 +116,47 @@ export function VisionCanvas() {
   const drawSplat = useCallback((ctx: CanvasRenderingContext2D, splat: { x: number; y: number; r: number; g: number; b: number; life: number; size: number }) => {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.fillStyle = `rgba(${splat.r}, ${splat.g}, ${splat.b}, ${splat.life})`;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
     
+    const baseColor = `rgba(${splat.r}, ${splat.g}, ${splat.b}, ${splat.life})`;
+    const lightColor = `rgba(${Math.min(255, splat.r + 40)}, ${Math.min(255, splat.g + 40)}, ${Math.min(255, splat.b + 40)}, ${splat.life * 0.7})`;
+    
+    ctx.fillStyle = baseColor;
     ctx.beginPath();
-    ctx.arc(splat.x, splat.y, splat.size, 0, Math.PI * 2);
+    ctx.arc(splat.x, splat.y, splat.size * 0.95, 0, Math.PI * 2);
     ctx.fill();
     
-    const blobCount = 6;
-    for (let i = 0; i < blobCount; i++) {
-      const angle = (i / blobCount) * Math.PI * 2 + (splat.x * 0.05);
-      const dist = splat.size * 0.75;
+    ctx.fillStyle = lightColor;
+    ctx.beginPath();
+    ctx.arc(splat.x - splat.size * 0.25, splat.y - splat.size * 0.25, splat.size * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.fillStyle = baseColor;
+    const blobAngles = [0.3, 1.1, 2.2, 3.4, 4.5, 5.5];
+    const blobDists = [0.7, 0.85, 0.75, 0.9, 0.65, 0.8];
+    const blobSizes = [0.42, 0.35, 0.38, 0.32, 0.4, 0.36];
+    
+    for (let i = 0; i < blobAngles.length; i++) {
+      const angle = blobAngles[i] + (splat.x * 0.01);
+      const dist = splat.size * blobDists[i];
       const blobX = splat.x + Math.cos(angle) * dist;
       const blobY = splat.y + Math.sin(angle) * dist;
-      const blobSize = splat.size * 0.35;
+      const blobSize = splat.size * blobSizes[i];
       
       ctx.beginPath();
       ctx.arc(blobX, blobY, blobSize, 0, Math.PI * 2);
       ctx.fill();
+      
+      if (i < 4) {
+        const dripAngle = angle + 0.2;
+        const dripDist = dist + blobSize * 1.5;
+        const dripX = splat.x + Math.cos(dripAngle) * dripDist;
+        const dripY = splat.y + Math.sin(dripAngle) * dripDist;
+        ctx.beginPath();
+        ctx.arc(dripX, dripY, blobSize * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.restore();
   }, []);
@@ -304,10 +328,20 @@ export function VisionCanvas() {
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
-      mousePos.current = {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
-      };
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      mousePos.current = { x, y };
+      
+      const currentPhase = useVisionGame.getState().phase;
+      if (currentPhase === "playing") {
+        const overTopBar = y < 55;
+        
+        if (overTopBar) {
+          canvas.style.cursor = "pointer";
+        } else {
+          canvas.style.cursor = "none";
+        }
+      }
     };
 
     canvas.addEventListener("mousemove", handleMouseMove);
@@ -464,10 +498,13 @@ export function VisionCanvas() {
       width={CANVAS_WIDTH}
       height={CANVAS_HEIGHT}
       style={{ 
-        cursor: phase === "playing" ? "none" : "default",
+        cursor: phase === "ended" ? "pointer" : (phase === "playing" ? "none" : "default"),
         border: "4px solid #FF6B9D",
         borderRadius: "16px",
         boxShadow: "0 0 30px rgba(255,107,157,0.4)",
+        maxWidth: "100%",
+        maxHeight: "calc(100vh - 40px)",
+        objectFit: "contain",
       }}
     />
   );
