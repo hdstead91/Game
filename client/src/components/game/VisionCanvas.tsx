@@ -12,10 +12,9 @@ export function VisionCanvas() {
   const gameEndedRef = useRef(false);
   
   const phase = useVisionGame((state) => state.phase);
-  const startTime = useVisionGame((state) => state.startTime);
-  const sessionTime = useVisionGame((state) => state.sessionTime);
   const endGame = useVisionGame((state) => state.endGame);
   const moveTarget = useVisionGame((state) => state.moveTarget);
+  const resetGame = useVisionGame((state) => state.resetGame);
   
   const { playHit, playSuccess } = useAudio();
 
@@ -108,6 +107,43 @@ export function VisionCanvas() {
     }
   }, []);
 
+  const drawSummary = useCallback((ctx: CanvasRenderingContext2D) => {
+    const state = useVisionGame.getState();
+    
+    ctx.fillStyle = "#dcdcdc";
+    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    
+    ctx.fillStyle = "#000";
+    ctx.textAlign = "center";
+    ctx.font = "28px Inter, sans-serif";
+    ctx.fillText("Session Summary", CANVAS_WIDTH / 2, 100);
+    
+    ctx.font = "22px Inter, sans-serif";
+    ctx.textAlign = "left";
+    
+    const colorModeDisplay = state.colorMode === "red-cyan" ? "Red/Cyan" : "Red/Green";
+    const targetSizeDisplay = state.targetScale === 0.8 ? "Small" : state.targetScale === 1.0 ? "Medium" : "Large";
+    
+    const lines = [
+      `Color Mode: ${colorModeDisplay}`,
+      `Target Size: ${targetSizeDisplay}`,
+      `Session Length: ${state.sessionTime}s`,
+      `Total Hits: ${state.hits}`,
+      `Total Misses: ${state.misses}`,
+      `Max Prism Demand: ${state.maxPrismDemand}`
+    ];
+    
+    const startX = CANVAS_WIDTH / 2 - 150;
+    lines.forEach((line, i) => {
+      ctx.fillText(line, startX, 160 + i * 40);
+    });
+    
+    ctx.font = "18px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#555";
+    ctx.fillText("Click anywhere to start a new session", CANVAS_WIDTH / 2, CANVAS_HEIGHT - 50);
+  }, []);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -133,7 +169,17 @@ export function VisionCanvas() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || phase !== "playing") return;
+    if (!canvas) return;
+
+    if (phase === "ended") {
+      const handleClick = () => {
+        resetGame();
+      };
+      canvas.addEventListener("click", handleClick);
+      return () => canvas.removeEventListener("click", handleClick);
+    }
+
+    if (phase !== "playing") return;
 
     const handleClick = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
@@ -179,7 +225,7 @@ export function VisionCanvas() {
       canvas.removeEventListener("click", handleClick);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [phase, getOffsets, moveTarget, playHit]);
+  }, [phase, getOffsets, moveTarget, playHit, resetGame]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -188,16 +234,18 @@ export function VisionCanvas() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    if (phase !== "playing") {
-      ctx.fillStyle = "#c8c8c8";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      return;
-    }
-
     const render = () => {
       const currentPhase = useVisionGame.getState().phase;
       
+      if (currentPhase === "ended") {
+        drawSummary(ctx);
+        animationRef.current = requestAnimationFrame(render);
+        return;
+      }
+      
       if (currentPhase !== "playing") {
+        ctx.fillStyle = "#c8c8c8";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
         animationRef.current = requestAnimationFrame(render);
         return;
       }
@@ -256,7 +304,7 @@ export function VisionCanvas() {
         animationRef.current = null;
       }
     };
-  }, [phase, endGame, playSuccess, getOffsets, getColors, drawBullseye, drawSplat, drawPaintballAimer]);
+  }, [phase, endGame, playSuccess, getOffsets, getColors, drawBullseye, drawSplat, drawPaintballAimer, drawSummary]);
 
   return (
     <canvas

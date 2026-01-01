@@ -74,12 +74,8 @@ function App() {
         </div>
       )}
 
-      {phase === "playing" && (
+      {(phase === "playing" || phase === "ended") && (
         <VisionCanvas />
-      )}
-
-      {phase === "ended" && (
-        <GameOverScreen />
       )}
     </div>
   );
