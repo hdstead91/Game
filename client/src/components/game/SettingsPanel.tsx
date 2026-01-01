@@ -176,13 +176,13 @@ export function SettingsPanel() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="0.7">Extra Small</SelectItem>
-              <SelectItem value="0.85">Small</SelectItem>
-              <SelectItem value="1.0">Medium-Small</SelectItem>
-              <SelectItem value="1.15">Medium</SelectItem>
-              <SelectItem value="1.3">Medium-Large</SelectItem>
-              <SelectItem value="1.5">Large</SelectItem>
-              <SelectItem value="1.75">Extra Large</SelectItem>
+              <SelectItem value="0.8">Extra Small</SelectItem>
+              <SelectItem value="1.0">Small</SelectItem>
+              <SelectItem value="1.2">Medium-Small</SelectItem>
+              <SelectItem value="1.4">Medium</SelectItem>
+              <SelectItem value="1.6">Medium-Large</SelectItem>
+              <SelectItem value="1.8">Large</SelectItem>
+              <SelectItem value="2.0">Extra Large</SelectItem>
             </SelectContent>
           </Select>
         </SettingRow>

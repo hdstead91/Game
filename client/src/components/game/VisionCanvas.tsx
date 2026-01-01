@@ -64,7 +64,7 @@ export function VisionCanvas() {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     
-    const rings = [32, 24, 16, 8];
+    const rings = [40, 30, 20, 10];
     rings.forEach((r, i) => {
       ctx.beginPath();
       ctx.arc(Math.round(x * 2) / 2, Math.round(y * 2) / 2, r * scale, 0, Math.PI * 2);
@@ -82,7 +82,7 @@ export function VisionCanvas() {
   }, []);
 
   const drawPaintballAimer = useCallback((ctx: CanvasRenderingContext2D, x: number, y: number) => {
-    const { cursorColor } = useVisionGame.getState();
+    const { cursorColor, targetScale } = useVisionGame.getState();
     const colorMap: Record<string, string> = {
       red: "#ff0000",
       green: "#00ff00",
@@ -90,16 +90,18 @@ export function VisionCanvas() {
     };
     const color = colorMap[cursorColor] || "#ff0000";
     
+    const scale = 0.7 + targetScale * 0.5;
+    
     ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2 * scale;
     ctx.fillStyle = color;
     
     ctx.beginPath();
-    ctx.arc(x, y, 2, 0, Math.PI * 2);
+    ctx.arc(x, y, 2 * scale, 0, Math.PI * 2);
     ctx.fill();
 
-    const gap = 6;
-    const length = 8;
+    const gap = 6 * scale;
+    const length = 8 * scale;
     
     ctx.beginPath();
     ctx.moveTo(x, y - gap);
