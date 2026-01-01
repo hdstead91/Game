@@ -64,8 +64,8 @@ export const useVisionGame = create<VisionGameState>()(
     colorMode: "red-green",
     cursorColor: "red",
     prismDemand: 0,
-    targetScale: 1.0,
-    sessionTime: 60,
+    targetScale: 1.4,
+    sessionTime: 120,
     pxPerPD: 6,
     
     target: { x: 400, y: 300 },
