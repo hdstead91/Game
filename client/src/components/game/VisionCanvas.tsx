@@ -532,6 +532,9 @@ export function VisionCanvas() {
       style={{ 
         width: CANVAS_WIDTH,
         height: CANVAS_HEIGHT,
+        maxWidth: "calc(100vw - 40px)",
+        maxHeight: "calc(100vh - 40px)",
+        objectFit: "contain",
         cursor: phase === "ended" ? "pointer" : (phase === "playing" ? "none" : "default"),
         border: "4px solid #FF6B9D",
         borderRadius: "16px",
