@@ -58,14 +58,26 @@ export function VisionCanvas() {
   }, []);
 
   const drawBullseye = useCallback((ctx: CanvasRenderingContext2D, x: number, y: number, color: string, scale: number) => {
-    const rings = [22, 16, 10, 4];
-    rings.forEach(r => {
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    
+    const rings = [24, 18, 12, 6];
+    rings.forEach((r, i) => {
       ctx.beginPath();
-      ctx.arc(x, y, r * scale, 0, Math.PI * 2);
+      ctx.arc(Math.round(x * 2) / 2, Math.round(y * 2) / 2, r * scale, 0, Math.PI * 2);
       ctx.strokeStyle = color;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = i === 0 ? 3.5 : 3;
       ctx.stroke();
     });
+    
+    ctx.beginPath();
+    ctx.arc(Math.round(x * 2) / 2, Math.round(y * 2) / 2, 2 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    
+    ctx.restore();
   }, []);
 
   const drawPaintballAimer = useCallback((ctx: CanvasRenderingContext2D, x: number, y: number) => {
@@ -102,23 +114,27 @@ export function VisionCanvas() {
   }, []);
 
   const drawSplat = useCallback((ctx: CanvasRenderingContext2D, splat: { x: number; y: number; r: number; g: number; b: number; life: number; size: number }) => {
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
     ctx.fillStyle = `rgba(${splat.r}, ${splat.g}, ${splat.b}, ${splat.life})`;
     
     ctx.beginPath();
     ctx.arc(splat.x, splat.y, splat.size, 0, Math.PI * 2);
     ctx.fill();
     
-    for (let i = 0; i < 5; i++) {
-      const angle = (i / 5) * Math.PI * 2 + splat.x * 0.1;
-      const dist = splat.size * 0.8;
+    const blobCount = 6;
+    for (let i = 0; i < blobCount; i++) {
+      const angle = (i / blobCount) * Math.PI * 2 + (splat.x * 0.05);
+      const dist = splat.size * 0.75;
       const blobX = splat.x + Math.cos(angle) * dist;
       const blobY = splat.y + Math.sin(angle) * dist;
-      const blobSize = splat.size * 0.3;
+      const blobSize = splat.size * 0.35;
       
       ctx.beginPath();
       ctx.arc(blobX, blobY, blobSize, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
   }, []);
 
   const drawHudPanel = useCallback((ctx: CanvasRenderingContext2D, state: ReturnType<typeof useVisionGame.getState>, remaining: number) => {

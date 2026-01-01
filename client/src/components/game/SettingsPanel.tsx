@@ -3,14 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-const PANEL_COLORS = {
-  bg: "rgba(255, 107, 157, 0.15)",
-  border: "#FF6B9D",
-  accent1: "#00D4FF",
-  accent2: "#7CFF6B",
-  accent3: "#FFE066",
-};
-
 function SplatDecor({ color, size, top, left, right, bottom }: { 
   color: string; 
   size: number; 
@@ -31,11 +23,10 @@ function SplatDecor({ color, size, top, left, right, bottom }: {
       pointerEvents: "none",
     }}>
       <svg viewBox="0 0 100 100" style={{ width: "100%", height: "100%" }}>
-        <circle cx="50" cy="50" r="40" fill={color} opacity="0.8" />
-        <circle cx="30" cy="30" r="15" fill={color} opacity="0.6" />
-        <circle cx="75" cy="35" r="12" fill={color} opacity="0.7" />
-        <circle cx="65" cy="75" r="18" fill={color} opacity="0.5" />
-        <circle cx="25" cy="70" r="10" fill={color} opacity="0.6" />
+        <circle cx="50" cy="50" r="40" fill={color} opacity="0.9" />
+        <circle cx="28" cy="28" r="16" fill={color} opacity="0.7" />
+        <circle cx="76" cy="32" r="12" fill={color} opacity="0.8" />
+        <circle cx="68" cy="74" r="14" fill={color} opacity="0.6" />
       </svg>
     </div>
   );
@@ -57,36 +48,45 @@ export function SettingsPanel() {
   return (
     <div style={{
       position: "relative",
-      background: "linear-gradient(135deg, rgba(30,30,50,0.95) 0%, rgba(50,30,60,0.95) 100%)",
-      backdropFilter: "blur(10px)",
-      borderRadius: "24px",
-      padding: "32px 24px",
-      width: "300px",
-      border: `3px solid ${PANEL_COLORS.border}`,
-      boxShadow: `0 0 30px rgba(255,107,157,0.3), inset 0 0 20px rgba(255,255,255,0.05)`,
+      background: "linear-gradient(145deg, rgba(40,35,60,0.98) 0%, rgba(55,40,75,0.98) 100%)",
+      borderRadius: "28px",
+      padding: "28px 24px",
+      width: "320px",
+      border: "4px solid #FF6B9D",
+      boxShadow: "0 8px 40px rgba(255,107,157,0.35), inset 0 2px 20px rgba(255,255,255,0.08)",
       zIndex: 10,
     }}>
-      <SplatDecor color="#FF6B9D" size={50} top="-20px" left="-20px" />
-      <SplatDecor color="#00D4FF" size={40} top="-15px" right="-15px" />
-      <SplatDecor color="#7CFF6B" size={45} bottom="-18px" left="-12px" />
-      <SplatDecor color="#FFE066" size={35} bottom="-12px" right="-18px" />
+      <SplatDecor color="#FF6B9D" size={55} top="-22px" left="-22px" />
+      <SplatDecor color="#00D4FF" size={45} top="-18px" right="-18px" />
+      <SplatDecor color="#7CFF6B" size={50} bottom="-20px" left="-15px" />
+      <SplatDecor color="#FFE066" size={40} bottom="-15px" right="-20px" />
       
       <h2 style={{
-        fontSize: "28px",
-        fontWeight: "800",
+        fontSize: "32px",
+        fontWeight: "900",
         textAlign: "center",
         color: "#FFE066",
-        textShadow: "2px 2px 0 #000",
-        marginBottom: "24px",
+        textShadow: "3px 3px 0 #000, -1px -1px 0 #000",
+        marginBottom: "20px",
         fontFamily: "Inter, sans-serif",
+        letterSpacing: "-1px",
       }}>
-        Settings
+        SETTINGS
       </h2>
       
-      <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-        <SettingRow label="Training Mode" color="#FF6B9D">
+      <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+        <SettingRow label="Training Mode" color="#FF6B9D" bgColor="rgba(255,107,157,0.15)">
           <Select value={mode} onValueChange={(v) => setMode(v as GameMode)}>
-            <SelectTrigger className="bg-gray-800/80 border-pink-400 text-white">
+            <SelectTrigger 
+              className="text-white font-bold text-base"
+              style={{
+                background: "rgba(255,107,157,0.25)",
+                border: "3px solid #FF6B9D",
+                borderRadius: "12px",
+                padding: "12px 16px",
+                fontSize: "16px",
+              }}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -97,9 +97,18 @@ export function SettingsPanel() {
           </Select>
         </SettingRow>
 
-        <SettingRow label="Color Mode" color="#00D4FF">
+        <SettingRow label="Color Mode" color="#00D4FF" bgColor="rgba(0,212,255,0.15)">
           <Select value={colorMode} onValueChange={(v) => setColorMode(v as ColorMode)}>
-            <SelectTrigger className="bg-gray-800/80 border-cyan-400 text-white">
+            <SelectTrigger 
+              className="text-white font-bold text-base"
+              style={{
+                background: "rgba(0,212,255,0.25)",
+                border: "3px solid #00D4FF",
+                borderRadius: "12px",
+                padding: "12px 16px",
+                fontSize: "16px",
+              }}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -109,9 +118,18 @@ export function SettingsPanel() {
           </Select>
         </SettingRow>
 
-        <SettingRow label="Target Size" color="#7CFF6B">
+        <SettingRow label="Target Size" color="#7CFF6B" bgColor="rgba(124,255,107,0.15)">
           <Select value={targetScale.toString()} onValueChange={(v) => setTargetScale(parseFloat(v))}>
-            <SelectTrigger className="bg-gray-800/80 border-green-400 text-white">
+            <SelectTrigger 
+              className="text-white font-bold text-base"
+              style={{
+                background: "rgba(124,255,107,0.25)",
+                border: "3px solid #7CFF6B",
+                borderRadius: "12px",
+                padding: "12px 16px",
+                fontSize: "16px",
+              }}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -122,17 +140,26 @@ export function SettingsPanel() {
           </Select>
         </SettingRow>
 
-        <SettingRow label="Session Time" color="#FFE066">
+        <SettingRow label="Session Time" color="#FFE066" bgColor="rgba(255,224,102,0.15)">
           <Select value={sessionTime.toString()} onValueChange={(v) => setSessionTime(parseInt(v))}>
-            <SelectTrigger className="bg-gray-800/80 border-yellow-400 text-white">
+            <SelectTrigger 
+              className="text-white font-bold text-base"
+              style={{
+                background: "rgba(255,224,102,0.25)",
+                border: "3px solid #FFE066",
+                borderRadius: "12px",
+                padding: "12px 16px",
+                fontSize: "16px",
+              }}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="60">1 min</SelectItem>
-              <SelectItem value="120">2 min</SelectItem>
-              <SelectItem value="180">3 min</SelectItem>
-              <SelectItem value="240">4 min</SelectItem>
-              <SelectItem value="300">5 min</SelectItem>
+              <SelectItem value="60">1 minute</SelectItem>
+              <SelectItem value="120">2 minutes</SelectItem>
+              <SelectItem value="180">3 minutes</SelectItem>
+              <SelectItem value="240">4 minutes</SelectItem>
+              <SelectItem value="300">5 minutes</SelectItem>
             </SelectContent>
           </Select>
         </SettingRow>
@@ -142,26 +169,27 @@ export function SettingsPanel() {
         onClick={startGame} 
         style={{
           width: "100%",
-          marginTop: "24px",
-          padding: "16px",
-          fontSize: "20px",
-          fontWeight: "800",
-          background: "linear-gradient(135deg, #7CFF6B 0%, #54E360 100%)",
-          border: "3px solid #3da832",
-          borderRadius: "16px",
-          color: "#1a3a18",
-          textShadow: "1px 1px 0 rgba(255,255,255,0.3)",
-          boxShadow: "0 4px 15px rgba(124,255,107,0.4)",
+          marginTop: "22px",
+          padding: "18px",
+          fontSize: "22px",
+          fontWeight: "900",
+          background: "linear-gradient(135deg, #7CFF6B 0%, #4AE33F 100%)",
+          border: "4px solid #2EAE24",
+          borderRadius: "18px",
+          color: "#0d2a0a",
+          textShadow: "1px 1px 0 rgba(255,255,255,0.4)",
+          boxShadow: "0 6px 25px rgba(124,255,107,0.5)",
           cursor: "pointer",
-          transition: "transform 0.1s, box-shadow 0.1s",
+          letterSpacing: "-0.5px",
+          transition: "transform 0.15s, box-shadow 0.15s",
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.transform = "scale(1.02)";
-          e.currentTarget.style.boxShadow = "0 6px 20px rgba(124,255,107,0.6)";
+          e.currentTarget.style.transform = "scale(1.03)";
+          e.currentTarget.style.boxShadow = "0 8px 35px rgba(124,255,107,0.7)";
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.transform = "scale(1)";
-          e.currentTarget.style.boxShadow = "0 4px 15px rgba(124,255,107,0.4)";
+          e.currentTarget.style.boxShadow = "0 6px 25px rgba(124,255,107,0.5)";
         }}
       >
         START GAME!
@@ -169,32 +197,42 @@ export function SettingsPanel() {
 
       <div style={{
         marginTop: "16px",
-        padding: "12px",
-        background: "rgba(0,0,0,0.3)",
-        borderRadius: "12px",
-        fontSize: "12px",
-        color: "#aaa",
+        padding: "14px",
+        background: "rgba(0,0,0,0.4)",
+        borderRadius: "14px",
+        fontSize: "13px",
+        color: "#ccc",
         textAlign: "center",
-        lineHeight: "1.6",
+        lineHeight: "1.7",
       }}>
-        <p>Wear red/cyan or red/green glasses</p>
-        <p>Click targets to score points</p>
-        <p style={{ color: "#FFE066" }}>Press SPACE to reduce prism demand</p>
+        <p style={{ margin: "0 0 4px 0" }}>Wear red/cyan or red/green glasses</p>
+        <p style={{ margin: "0 0 4px 0" }}>Click the fused target to score</p>
+        <p style={{ margin: 0, color: "#FFE066", fontWeight: "600" }}>Press SPACE to reduce prism demand</p>
       </div>
     </div>
   );
 }
 
-function SettingRow({ label, color, children }: { label: string; color: string; children: React.ReactNode }) {
+function SettingRow({ label, color, bgColor, children }: { 
+  label: string; 
+  color: string; 
+  bgColor: string;
+  children: React.ReactNode 
+}) {
   return (
-    <div>
+    <div style={{
+      background: bgColor,
+      borderRadius: "14px",
+      padding: "12px 14px",
+    }}>
       <Label style={{ 
         color: color, 
-        fontWeight: "600", 
-        fontSize: "14px",
-        textShadow: "1px 1px 0 #000",
-        marginBottom: "6px",
+        fontWeight: "700", 
+        fontSize: "15px",
+        textShadow: "1px 1px 0 rgba(0,0,0,0.5)",
+        marginBottom: "8px",
         display: "block",
+        letterSpacing: "0.5px",
       }}>
         {label}
       </Label>
