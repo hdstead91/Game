@@ -107,22 +107,16 @@ export const useVisionGame = create<VisionGameState>()(
       const separation = prismDemand * pxPerPD;
       const basePadding = 50;
       const horizontalPadding = basePadding + separation;
-      const verticalPadding = basePadding;
       
-      const hudHeight = 165;
-      const hudWidth = 240;
+      const topBarHeight = 70;
       
       const minX = horizontalPadding;
       const maxX = canvasWidth - horizontalPadding;
-      const minY = verticalPadding;
-      const maxY = canvasHeight - verticalPadding;
+      const minY = topBarHeight + 30;
+      const maxY = canvasHeight - basePadding;
       
-      let x = minX + Math.random() * (maxX - minX);
-      let y = minY + Math.random() * (maxY - minY);
-      
-      if (x < hudWidth + 30 && y < hudHeight + 30) {
-        y = hudHeight + 50 + Math.random() * (maxY - hudHeight - 50 - minY);
-      }
+      const x = minX + Math.random() * (maxX - minX);
+      const y = minY + Math.random() * (maxY - minY);
       
       set({ target: { x, y } });
     },

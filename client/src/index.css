@@ -28,3 +28,37 @@ canvas {
   height: 100% !important;
   touch-action: none;
 }
+
+[data-radix-popper-content-wrapper] {
+  z-index: 100 !important;
+}
+
+[role="listbox"] {
+  background-color: #1e1e2e !important;
+  border: 2px solid #FF6B9D !important;
+  border-radius: 12px !important;
+  padding: 8px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
+}
+
+[role="option"] {
+  background-color: rgba(255,255,255,0.95) !important;
+  color: #1a1a2e !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  padding: 12px 16px !important;
+  margin: 4px 0 !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+}
+
+[role="option"]:hover,
+[role="option"][data-highlighted] {
+  background-color: #FFE066 !important;
+  color: #1a1a2e !important;
+}
+
+[role="option"][data-state="checked"] {
+  background-color: #7CFF6B !important;
+  color: #0d2a0a !important;
+}

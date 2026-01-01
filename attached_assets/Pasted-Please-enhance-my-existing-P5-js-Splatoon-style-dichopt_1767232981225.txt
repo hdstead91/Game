@@ -1,0 +1,30 @@
+Please enhance my existing P5.js Splatoon-style dichoptic vision therapy game with the following improvements. Do not change the gameplay logic (targets, hits, prism demand, convergence/divergence mechanics).
+
+1. **Dropdown Options**
+   - When clicking the dropdowns (convergence/divergence, target size, session time), the options that appear should have a **solid background color** and **bold text** so they are easily readable.
+   - Ensure the dropdown text color contrasts with the background (for example, black text on bright or white background).
+
+2. **Gameplay Graphics**
+   - Smooth all graphics to remove pixelation. Use **anti-aliasing** where possible.
+   - Make the bullseye targets **perfectly circular** and crisp, not oval or jagged.
+   - Make paint splats smooth and round, consistent in appearance.
+   - Keep them colorful and fun, but reduce jagged edges.
+
+3. **HUD / Stats**
+   - Move prism demand, mode, and timer to a **top horizontal bar** across the canvas, rather than the top-left corner.
+   - Include a **fun paint-splatter styled background** for this top bar, but keep it semi-transparent so it doesn’t block targets.
+   - Add an **Exit / Restart button** in the top bar so the user can return to the landing menu mid-game to change options.
+
+4. **Sound Effects**
+   - Ensure the hit and miss sounds actually play during gameplay.
+   - Replace them with fun, cartoon-style paint splat sounds for hits and playful buzzer/pop sounds for misses.
+   - Optionally, randomize between a few different hit sounds for variety.
+
+5. **Landing Page / Menu**
+   - Keep it as is (colorful, clean, paint-splatter theme).
+   - Reduce or remove excessive motion if there is any floating splat animation to keep the menu calm and readable.
+
+6. **General Visual Polish**
+   - Smooth all shapes, lines, and text to avoid fuzziness.
+   - Keep the style consistent between the menu and gameplay.
+   - Ensure the gameplay canvas looks crisp, clear, and professional while maintaining the playful paint-splat theme.

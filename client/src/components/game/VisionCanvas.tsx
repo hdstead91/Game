@@ -30,7 +30,7 @@ export function VisionCanvas() {
   const moveTarget = useVisionGame((state) => state.moveTarget);
   const resetGame = useVisionGame((state) => state.resetGame);
   
-  const { playHit, playSuccess } = useAudio();
+  const { playHit, playMiss, playSuccess } = useAudio();
 
   const getOffsets = useCallback(() => {
     const { mode, prismDemand, pxPerPD } = useVisionGame.getState();
@@ -137,64 +137,83 @@ export function VisionCanvas() {
     ctx.restore();
   }, []);
 
+  const exitButtonRef = useRef({ x: 0, y: 0, w: 0, h: 0 });
+
   const drawHudPanel = useCallback((ctx: CanvasRenderingContext2D, state: ReturnType<typeof useVisionGame.getState>, remaining: number) => {
-    const panelX = 8;
-    const panelY = 8;
-    const panelW = 220;
-    const panelH = 140;
+    const barX = 0;
+    const barY = 0;
+    const barW = CANVAS_WIDTH;
+    const barH = 50;
     
-    ctx.fillStyle = "rgba(30, 20, 50, 0.85)";
-    drawRoundedRect(ctx, panelX, panelY, panelW, panelH, 16);
-    ctx.fill();
+    ctx.fillStyle = "rgba(30, 20, 50, 0.88)";
+    ctx.fillRect(barX, barY, barW, barH);
     
     ctx.strokeStyle = "#FF6B9D";
     ctx.lineWidth = 3;
-    drawRoundedRect(ctx, panelX, panelY, panelW, panelH, 16);
+    ctx.beginPath();
+    ctx.moveTo(0, barH);
+    ctx.lineTo(barW, barH);
     ctx.stroke();
     
-    const splatColors = ["#FF6B9D", "#00D4FF", "#7CFF6B", "#FFE066"];
+    const splatColors = ["#FF6B9D", "#00D4FF", "#7CFF6B", "#FFE066", "#B66BFF"];
     const splatPositions = [
-      { x: panelX - 8, y: panelY - 8, size: 20 },
-      { x: panelX + panelW + 5, y: panelY + 10, size: 18 },
-      { x: panelX + panelW - 10, y: panelY + panelH + 5, size: 16 },
-      { x: panelX + 15, y: panelY + panelH + 3, size: 14 },
+      { x: 25, y: barH + 8, size: 22 },
+      { x: 180, y: barH + 6, size: 18 },
+      { x: 350, y: barH + 10, size: 20 },
+      { x: 520, y: barH + 5, size: 16 },
+      { x: 700, y: barH + 8, size: 19 },
     ];
     splatPositions.forEach((sp, i) => {
       ctx.fillStyle = splatColors[i];
+      ctx.globalAlpha = 0.7;
       ctx.beginPath();
       ctx.arc(sp.x, sp.y, sp.size / 2, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(sp.x + sp.size * 0.4, sp.y - sp.size * 0.3, sp.size / 4, 0, Math.PI * 2);
+      ctx.arc(sp.x + sp.size * 0.35, sp.y - sp.size * 0.25, sp.size / 4, 0, Math.PI * 2);
       ctx.fill();
     });
-    
-    const textX = panelX + 14;
-    let textY = panelY + 28;
+    ctx.globalAlpha = 1;
     
     ctx.font = "bold 18px Inter, sans-serif";
-    ctx.fillStyle = "#FFE066";
     ctx.textAlign = "left";
-    ctx.fillText(`Time: ${remaining.toFixed(1)}s`, textX, textY);
+    const textY = 32;
     
-    textY += 26;
+    ctx.fillStyle = "#FFE066";
+    ctx.fillText(`Time: ${remaining.toFixed(0)}s`, 15, textY);
+    
     ctx.fillStyle = "#00D4FF";
-    ctx.font = "16px Inter, sans-serif";
-    ctx.fillText(`Prism: ${state.prismDemand} PD`, textX, textY);
+    ctx.fillText(`Prism: ${state.prismDemand} PD`, 130, textY);
     
-    textY += 24;
     const modeDisplay = state.mode.charAt(0).toUpperCase() + state.mode.slice(1);
     ctx.fillStyle = "#7CFF6B";
-    ctx.fillText(`Mode: ${modeDisplay}`, textX, textY);
+    ctx.fillText(`Mode: ${modeDisplay}`, 280, textY);
     
-    textY += 24;
     ctx.fillStyle = "#FF6B9D";
-    ctx.fillText(`Hits: ${state.hits}  Misses: ${state.misses}`, textX, textY);
+    ctx.fillText(`Hits: ${state.hits}`, 430, textY);
     
-    textY += 22;
-    ctx.font = "11px Inter, sans-serif";
-    ctx.fillStyle = "rgba(255,255,255,0.6)";
-    ctx.fillText("SPACE = reduce prism", textX, textY);
+    ctx.fillStyle = "#FF6B6B";
+    ctx.fillText(`Miss: ${state.misses}`, 510, textY);
+    
+    const exitBtnX = CANVAS_WIDTH - 85;
+    const exitBtnY = 8;
+    const exitBtnW = 75;
+    const exitBtnH = 34;
+    exitButtonRef.current = { x: exitBtnX, y: exitBtnY, w: exitBtnW, h: exitBtnH };
+    
+    ctx.fillStyle = "rgba(255, 100, 100, 0.9)";
+    drawRoundedRect(ctx, exitBtnX, exitBtnY, exitBtnW, exitBtnH, 10);
+    ctx.fill();
+    ctx.strokeStyle = "#cc3333";
+    ctx.lineWidth = 2;
+    drawRoundedRect(ctx, exitBtnX, exitBtnY, exitBtnW, exitBtnH, 10);
+    ctx.stroke();
+    
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 14px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("EXIT", exitBtnX + exitBtnW / 2, exitBtnY + 23);
+    ctx.textAlign = "left";
   }, []);
 
   const drawSummary = useCallback((ctx: CanvasRenderingContext2D) => {
@@ -321,6 +340,15 @@ export function VisionCanvas() {
       const clickX = e.clientX - rect.left;
       const clickY = e.clientY - rect.top;
       
+      const exitBtn = exitButtonRef.current;
+      if (clickX >= exitBtn.x && clickX <= exitBtn.x + exitBtn.w &&
+          clickY >= exitBtn.y && clickY <= exitBtn.y + exitBtn.h) {
+        resetGame();
+        return;
+      }
+      
+      if (clickY < 60) return;
+      
       const { target, targetScale, recordHit, recordMiss, addSplat } = useVisionGame.getState();
       const offsets = getOffsets();
       const redTargetX = target.x + offsets.redX;
@@ -343,6 +371,7 @@ export function VisionCanvas() {
       } else {
         recordMiss();
         addSplat(clickX, clickY, false);
+        playMiss();
       }
     };
 
@@ -360,7 +389,7 @@ export function VisionCanvas() {
       canvas.removeEventListener("click", handleClick);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [phase, getOffsets, moveTarget, playHit, resetGame]);
+  }, [phase, getOffsets, moveTarget, playHit, playMiss, resetGame]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

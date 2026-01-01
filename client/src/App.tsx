@@ -9,7 +9,7 @@ import "@fontsource/inter";
 
 function App() {
   const { phase } = useVisionGame();
-  const { setHitSounds, setSuccessSound } = useAudio();
+  const { setHitSounds, setMissSound, setSuccessSound } = useAudio();
 
   useEffect(() => {
     const hitSoundsToLoad = [
@@ -20,10 +20,15 @@ function App() {
     hitSoundsToLoad.forEach(sound => { sound.volume = 0.5; });
     setHitSounds(hitSoundsToLoad);
 
+    const missSound = new Audio("/sounds/hit.mp3");
+    missSound.volume = 0.3;
+    missSound.playbackRate = 0.6;
+    setMissSound(missSound);
+
     const successSound = new Audio("/sounds/success.mp3");
     successSound.volume = 0.5;
     setSuccessSound(successSound);
-  }, [setHitSounds, setSuccessSound]);
+  }, [setHitSounds, setMissSound, setSuccessSound]);
 
   return (
     <div 
