@@ -1,0 +1,45 @@
+const TITLE_COLORS = ["#FF6B9D", "#00D4FF", "#7CFF6B", "#FFE066", "#FF6B6B", "#B66BFF"];
+
+export function SplatterTitle() {
+  const title = "SPLAT VISION";
+  const subtitle = "Dichoptic Target Practice";
+
+  return (
+    <div style={{ textAlign: "center", position: "relative", zIndex: 10 }}>
+      <h1 style={{
+        fontSize: "64px",
+        fontWeight: "900",
+        fontFamily: "Inter, sans-serif",
+        margin: 0,
+        letterSpacing: "-2px",
+        textShadow: "4px 4px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000",
+        display: "flex",
+        justifyContent: "center",
+        gap: "4px",
+      }}>
+        {title.split("").map((char, i) => (
+          <span
+            key={i}
+            style={{
+              color: char === " " ? "transparent" : TITLE_COLORS[i % TITLE_COLORS.length],
+              display: "inline-block",
+              transform: `rotate(${(Math.random() - 0.5) * 8}deg)`,
+            }}
+          >
+            {char}
+          </span>
+        ))}
+      </h1>
+      <p style={{
+        fontSize: "24px",
+        fontWeight: "600",
+        fontFamily: "Inter, sans-serif",
+        color: "white",
+        textShadow: "2px 2px 0 #000",
+        marginTop: "8px",
+      }}>
+        {subtitle}
+      </p>
+    </div>
+  );
+}

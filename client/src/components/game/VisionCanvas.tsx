@@ -5,6 +5,20 @@ import { useAudio } from "@/lib/stores/useAudio";
 const CANVAS_WIDTH = 800;
 const CANVAS_HEIGHT = 600;
 
+function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arc(x + w - r, y + r, r, -Math.PI / 2, 0);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arc(x + w - r, y + h - r, r, 0, Math.PI / 2);
+  ctx.lineTo(x + r, y + h);
+  ctx.arc(x + r, y + h - r, r, Math.PI / 2, Math.PI);
+  ctx.lineTo(x, y + r);
+  ctx.arc(x + r, y + r, r, Math.PI, -Math.PI / 2);
+  ctx.closePath();
+}
+
 export function VisionCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number | null>(null);
@@ -107,41 +121,146 @@ export function VisionCanvas() {
     }
   }, []);
 
+  const drawHudPanel = useCallback((ctx: CanvasRenderingContext2D, state: ReturnType<typeof useVisionGame.getState>, remaining: number) => {
+    const panelX = 8;
+    const panelY = 8;
+    const panelW = 220;
+    const panelH = 140;
+    
+    ctx.fillStyle = "rgba(30, 20, 50, 0.85)";
+    drawRoundedRect(ctx, panelX, panelY, panelW, panelH, 16);
+    ctx.fill();
+    
+    ctx.strokeStyle = "#FF6B9D";
+    ctx.lineWidth = 3;
+    drawRoundedRect(ctx, panelX, panelY, panelW, panelH, 16);
+    ctx.stroke();
+    
+    const splatColors = ["#FF6B9D", "#00D4FF", "#7CFF6B", "#FFE066"];
+    const splatPositions = [
+      { x: panelX - 8, y: panelY - 8, size: 20 },
+      { x: panelX + panelW + 5, y: panelY + 10, size: 18 },
+      { x: panelX + panelW - 10, y: panelY + panelH + 5, size: 16 },
+      { x: panelX + 15, y: panelY + panelH + 3, size: 14 },
+    ];
+    splatPositions.forEach((sp, i) => {
+      ctx.fillStyle = splatColors[i];
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.size / 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(sp.x + sp.size * 0.4, sp.y - sp.size * 0.3, sp.size / 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    
+    const textX = panelX + 14;
+    let textY = panelY + 28;
+    
+    ctx.font = "bold 18px Inter, sans-serif";
+    ctx.fillStyle = "#FFE066";
+    ctx.textAlign = "left";
+    ctx.fillText(`Time: ${remaining.toFixed(1)}s`, textX, textY);
+    
+    textY += 26;
+    ctx.fillStyle = "#00D4FF";
+    ctx.font = "16px Inter, sans-serif";
+    ctx.fillText(`Prism: ${state.prismDemand} PD`, textX, textY);
+    
+    textY += 24;
+    const modeDisplay = state.mode.charAt(0).toUpperCase() + state.mode.slice(1);
+    ctx.fillStyle = "#7CFF6B";
+    ctx.fillText(`Mode: ${modeDisplay}`, textX, textY);
+    
+    textY += 24;
+    ctx.fillStyle = "#FF6B9D";
+    ctx.fillText(`Hits: ${state.hits}  Misses: ${state.misses}`, textX, textY);
+    
+    textY += 22;
+    ctx.font = "11px Inter, sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    ctx.fillText("SPACE = reduce prism", textX, textY);
+  }, []);
+
   const drawSummary = useCallback((ctx: CanvasRenderingContext2D) => {
     const state = useVisionGame.getState();
     
-    ctx.fillStyle = "#dcdcdc";
+    const gradient = ctx.createLinearGradient(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    gradient.addColorStop(0, "#1a1a2e");
+    gradient.addColorStop(0.5, "#16213e");
+    gradient.addColorStop(1, "#1a1a2e");
+    ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
     
-    ctx.fillStyle = "#000";
-    ctx.textAlign = "center";
-    ctx.font = "28px Inter, sans-serif";
-    ctx.fillText("Session Summary", CANVAS_WIDTH / 2, 100);
+    const splatColors = ["#FF6B9D", "#00D4FF", "#7CFF6B", "#FFE066", "#B66BFF", "#FF6B6B"];
+    const decorSplats = [
+      { x: 100, y: 80, size: 60 },
+      { x: 700, y: 100, size: 50 },
+      { x: 80, y: 500, size: 55 },
+      { x: 720, y: 480, size: 45 },
+      { x: 400, y: 550, size: 40 },
+    ];
+    decorSplats.forEach((sp, i) => {
+      ctx.fillStyle = splatColors[i % splatColors.length];
+      ctx.globalAlpha = 0.4;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(sp.x + sp.size * 0.6, sp.y - sp.size * 0.4, sp.size * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
     
-    ctx.font = "22px Inter, sans-serif";
+    const panelX = CANVAS_WIDTH / 2 - 180;
+    const panelY = 80;
+    const panelW = 360;
+    const panelH = 380;
+    
+    ctx.fillStyle = "rgba(30, 20, 50, 0.9)";
+    drawRoundedRect(ctx, panelX, panelY, panelW, panelH, 24);
+    ctx.fill();
+    
+    ctx.strokeStyle = "#FFE066";
+    ctx.lineWidth = 4;
+    drawRoundedRect(ctx, panelX, panelY, panelW, panelH, 24);
+    ctx.stroke();
+    
+    ctx.textAlign = "center";
+    ctx.font = "bold 32px Inter, sans-serif";
+    ctx.fillStyle = "#FFE066";
+    ctx.fillText("Session Complete!", CANVAS_WIDTH / 2, panelY + 50);
+    
+    ctx.font = "20px Inter, sans-serif";
     ctx.textAlign = "left";
     
     const colorModeDisplay = state.colorMode === "red-cyan" ? "Red/Cyan" : "Red/Green";
     const targetSizeDisplay = state.targetScale === 0.8 ? "Small" : state.targetScale === 1.0 ? "Medium" : "Large";
     
-    const lines = [
-      `Color Mode: ${colorModeDisplay}`,
-      `Target Size: ${targetSizeDisplay}`,
-      `Session Length: ${state.sessionTime}s`,
-      `Total Hits: ${state.hits}`,
-      `Total Misses: ${state.misses}`,
-      `Max Prism Demand: ${state.maxPrismDemand}`
+    const stats = [
+      { label: "Color Mode", value: colorModeDisplay, color: "#00D4FF" },
+      { label: "Target Size", value: targetSizeDisplay, color: "#7CFF6B" },
+      { label: "Session Length", value: `${state.sessionTime}s`, color: "#FF6B9D" },
+      { label: "Total Hits", value: state.hits.toString(), color: "#7CFF6B" },
+      { label: "Total Misses", value: state.misses.toString(), color: "#FF6B6B" },
+      { label: "Max Prism Demand", value: `${state.maxPrismDemand} PD`, color: "#B66BFF" },
     ];
     
-    const startX = CANVAS_WIDTH / 2 - 150;
-    lines.forEach((line, i) => {
-      ctx.fillText(line, startX, 160 + i * 40);
+    const startX = panelX + 30;
+    let statY = panelY + 100;
+    stats.forEach((stat) => {
+      ctx.fillStyle = "rgba(255,255,255,0.7)";
+      ctx.fillText(`${stat.label}:`, startX, statY);
+      ctx.fillStyle = stat.color;
+      ctx.font = "bold 20px Inter, sans-serif";
+      ctx.fillText(stat.value, startX + 180, statY);
+      ctx.font = "20px Inter, sans-serif";
+      statY += 38;
     });
     
     ctx.font = "18px Inter, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillStyle = "#555";
-    ctx.fillText("Click anywhere to start a new session", CANVAS_WIDTH / 2, CANVAS_HEIGHT - 50);
+    ctx.fillStyle = "#FFE066";
+    ctx.fillText("Click anywhere to play again!", CANVAS_WIDTH / 2, panelY + panelH - 30);
   }, []);
 
   useEffect(() => {
@@ -267,20 +386,6 @@ export function VisionCanvas() {
           return;
         }
         
-        ctx.fillStyle = "#000";
-        ctx.font = "20px Inter, sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(`Time: ${remaining.toFixed(1)}s`, 10, 30);
-        ctx.fillText(`Prism Demand: ${state.prismDemand}`, 10, 60);
-        const modeDisplay = state.mode.charAt(0).toUpperCase() + state.mode.slice(1);
-        ctx.fillText(`Mode: ${modeDisplay}`, 10, 90);
-        
-        ctx.fillText(`Score: ${state.score}  |  Hits: ${state.hits}  |  Misses: ${state.misses}`, 10, 120);
-        
-        ctx.font = "12px Inter, sans-serif";
-        ctx.fillStyle = "#555";
-        ctx.fillText("Press SPACE to reduce prism demand", 10, 140);
-
         const offsets = getOffsets();
         const colors = getColors();
 
@@ -289,6 +394,8 @@ export function VisionCanvas() {
 
         state.splats.forEach(splat => drawSplat(ctx, splat));
         state.updateSplats();
+
+        drawHudPanel(ctx, state, remaining);
 
         drawPaintballAimer(ctx, mousePos.current.x, mousePos.current.y);
       }
@@ -304,7 +411,7 @@ export function VisionCanvas() {
         animationRef.current = null;
       }
     };
-  }, [phase, endGame, playSuccess, getOffsets, getColors, drawBullseye, drawSplat, drawPaintballAimer, drawSummary]);
+  }, [phase, endGame, playSuccess, getOffsets, getColors, drawBullseye, drawSplat, drawPaintballAimer, drawSummary, drawHudPanel]);
 
   return (
     <canvas
@@ -313,8 +420,9 @@ export function VisionCanvas() {
       height={CANVAS_HEIGHT}
       style={{ 
         cursor: phase === "playing" ? "none" : "default",
-        border: "2px solid #333",
-        borderRadius: "8px"
+        border: "4px solid #FF6B9D",
+        borderRadius: "16px",
+        boxShadow: "0 0 30px rgba(255,107,157,0.4)",
       }}
     />
   );

@@ -2,16 +2,14 @@ import { create } from "zustand";
 
 interface AudioState {
   backgroundMusic: HTMLAudioElement | null;
-  hitSound: HTMLAudioElement | null;
+  hitSounds: HTMLAudioElement[];
   successSound: HTMLAudioElement | null;
   isMuted: boolean;
   
-  // Setter functions
   setBackgroundMusic: (music: HTMLAudioElement) => void;
-  setHitSound: (sound: HTMLAudioElement) => void;
+  setHitSounds: (sounds: HTMLAudioElement[]) => void;
   setSuccessSound: (sound: HTMLAudioElement) => void;
   
-  // Control functions
   toggleMute: () => void;
   playHit: () => void;
   playSuccess: () => void;
@@ -19,56 +17,37 @@ interface AudioState {
 
 export const useAudio = create<AudioState>((set, get) => ({
   backgroundMusic: null,
-  hitSound: null,
+  hitSounds: [],
   successSound: null,
-  isMuted: false, // Start unmuted for game feedback
+  isMuted: false,
   
   setBackgroundMusic: (music) => set({ backgroundMusic: music }),
-  setHitSound: (sound) => set({ hitSound: sound }),
+  setHitSounds: (sounds) => set({ hitSounds: sounds }),
   setSuccessSound: (sound) => set({ successSound: sound }),
   
   toggleMute: () => {
     const { isMuted } = get();
-    const newMutedState = !isMuted;
-    
-    // Just update the muted state
-    set({ isMuted: newMutedState });
-    
-    // Log the change
-    console.log(`Sound ${newMutedState ? 'muted' : 'unmuted'}`);
+    set({ isMuted: !isMuted });
   },
   
   playHit: () => {
-    const { hitSound, isMuted } = get();
-    if (hitSound) {
-      // If sound is muted, don't play anything
-      if (isMuted) {
-        console.log("Hit sound skipped (muted)");
-        return;
-      }
-      
-      // Clone the sound to allow overlapping playback
-      const soundClone = hitSound.cloneNode() as HTMLAudioElement;
-      soundClone.volume = 0.3;
-      soundClone.play().catch(error => {
-        console.log("Hit sound play prevented:", error);
-      });
-    }
+    const { hitSounds, isMuted } = get();
+    if (isMuted || hitSounds.length === 0) return;
+    
+    const randomIndex = Math.floor(Math.random() * hitSounds.length);
+    const selectedSound = hitSounds[randomIndex];
+    
+    const soundClone = selectedSound.cloneNode() as HTMLAudioElement;
+    soundClone.volume = 0.4;
+    soundClone.playbackRate = 0.9 + Math.random() * 0.2;
+    soundClone.play().catch(() => {});
   },
   
   playSuccess: () => {
     const { successSound, isMuted } = get();
-    if (successSound) {
-      // If sound is muted, don't play anything
-      if (isMuted) {
-        console.log("Success sound skipped (muted)");
-        return;
-      }
-      
-      successSound.currentTime = 0;
-      successSound.play().catch(error => {
-        console.log("Success sound play prevented:", error);
-      });
-    }
+    if (isMuted || !successSound) return;
+    
+    successSound.currentTime = 0;
+    successSound.play().catch(() => {});
   }
 }));
