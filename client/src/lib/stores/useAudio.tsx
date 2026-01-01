@@ -13,10 +13,105 @@ interface AudioState {
   playClick: () => void;
 }
 
-let hitSound: Howl | null = null;
-let missSound: Howl | null = null;
+let audioContext: AudioContext | null = null;
 let successSound: Howl | null = null;
-let clickSound: Howl | null = null;
+
+function createSplatSound(isHit: boolean) {
+  if (!audioContext) {
+    audioContext = new AudioContext();
+  }
+  
+  const ctx = audioContext;
+  const now = ctx.currentTime;
+  
+  const oscillator = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  
+  oscillator.connect(filter);
+  filter.connect(gainNode);
+  gainNode.connect(ctx.destination);
+  
+  if (isHit) {
+    const baseFreq = 150 + Math.random() * 100;
+    oscillator.type = "sawtooth";
+    oscillator.frequency.setValueAtTime(baseFreq + 200, now);
+    oscillator.frequency.exponentialRampToValueAtTime(baseFreq - 50, now + 0.15);
+    
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(2000, now);
+    filter.frequency.exponentialRampToValueAtTime(200, now + 0.2);
+    filter.Q.value = 5;
+    
+    gainNode.gain.setValueAtTime(0.4, now);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+    
+    oscillator.start(now);
+    oscillator.stop(now + 0.25);
+    
+    const noise = ctx.createBufferSource();
+    const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
+    const noiseData = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < noiseData.length; i++) {
+      noiseData[i] = (Math.random() * 2 - 1) * 0.3;
+    }
+    noise.buffer = noiseBuffer;
+    
+    const noiseGain = ctx.createGain();
+    const noiseFilter = ctx.createBiquadFilter();
+    noiseFilter.type = "bandpass";
+    noiseFilter.frequency.value = 800 + Math.random() * 400;
+    noiseFilter.Q.value = 2;
+    
+    noise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    
+    noiseGain.gain.setValueAtTime(0.25, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+    
+    noise.start(now);
+    noise.stop(now + 0.15);
+  } else {
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(200, now);
+    oscillator.frequency.exponentialRampToValueAtTime(80, now + 0.3);
+    
+    filter.type = "lowpass";
+    filter.frequency.value = 400;
+    
+    gainNode.gain.setValueAtTime(0.25, now);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+    
+    oscillator.start(now);
+    oscillator.stop(now + 0.35);
+  }
+}
+
+function createClickSound() {
+  if (!audioContext) {
+    audioContext = new AudioContext();
+  }
+  
+  const ctx = audioContext;
+  const now = ctx.currentTime;
+  
+  const oscillator = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  
+  oscillator.connect(gainNode);
+  gainNode.connect(ctx.destination);
+  
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(800, now);
+  oscillator.frequency.exponentialRampToValueAtTime(400, now + 0.05);
+  
+  gainNode.gain.setValueAtTime(0.15, now);
+  gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+  
+  oscillator.start(now);
+  oscillator.stop(now + 0.08);
+}
 
 export const useAudio = create<AudioState>((set, get) => ({
   isMuted: false,
@@ -25,19 +120,7 @@ export const useAudio = create<AudioState>((set, get) => ({
   initAudio: () => {
     if (get().initialized) return;
     
-    hitSound = new Howl({
-      src: ['/sounds/hit.mp3'],
-      volume: 0.7,
-      rate: 1.0,
-      preload: true,
-    });
-    
-    missSound = new Howl({
-      src: ['/sounds/hit.mp3'],
-      volume: 0.4,
-      rate: 0.6,
-      preload: true,
-    });
+    audioContext = new AudioContext();
     
     successSound = new Howl({
       src: ['/sounds/success.mp3'],
@@ -45,15 +128,8 @@ export const useAudio = create<AudioState>((set, get) => ({
       preload: true,
     });
     
-    clickSound = new Howl({
-      src: ['/sounds/hit.mp3'],
-      volume: 0.3,
-      rate: 1.8,
-      preload: true,
-    });
-    
     set({ initialized: true });
-    console.log("Audio initialized with Howler.js");
+    console.log("Audio initialized");
   },
   
   toggleMute: () => {
@@ -66,10 +142,11 @@ export const useAudio = create<AudioState>((set, get) => ({
     if (isMuted) return;
     if (!initialized) get().initAudio();
     
-    if (hitSound) {
-      hitSound.rate(0.9 + Math.random() * 0.2);
-      hitSound.play();
-      console.log("Playing hit sound");
+    try {
+      createSplatSound(true);
+      console.log("Playing hit splat");
+    } catch (e) {
+      console.error("Hit sound error:", e);
     }
   },
   
@@ -78,9 +155,11 @@ export const useAudio = create<AudioState>((set, get) => ({
     if (isMuted) return;
     if (!initialized) get().initAudio();
     
-    if (missSound) {
-      missSound.play();
+    try {
+      createSplatSound(false);
       console.log("Playing miss sound");
+    } catch (e) {
+      console.error("Miss sound error:", e);
     }
   },
   
@@ -100,9 +179,11 @@ export const useAudio = create<AudioState>((set, get) => ({
     if (isMuted) return;
     if (!initialized) get().initAudio();
     
-    if (clickSound) {
-      clickSound.play();
+    try {
+      createClickSound();
       console.log("Playing click sound");
+    } catch (e) {
+      console.error("Click sound error:", e);
     }
   }
 }));
