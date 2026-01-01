@@ -54,9 +54,9 @@ export function VisionCanvas() {
   const getColors = useCallback(() => {
     const { colorMode } = useVisionGame.getState();
     if (colorMode === "red-cyan") {
-      return { red: "rgb(255,0,0)", green: "rgb(0,255,255)" };
+      return { red: "rgba(255,0,0,0.85)", green: "rgba(0,255,255,0.85)" };
     }
-    return { red: "rgb(255,0,0)", green: "rgb(0,255,0)" };
+    return { red: "rgba(255,0,0,0.85)", green: "rgba(0,255,0,0.85)" };
   }, []);
 
   const drawBullseye = useCallback((ctx: CanvasRenderingContext2D, x: number, y: number, color: string, scale: number) => {
@@ -493,7 +493,6 @@ export function VisionCanvas() {
         if (remaining <= 0 && !gameEndedRef.current) {
           gameEndedRef.current = true;
           endGame();
-          playSuccess();
           animationRef.current = requestAnimationFrame(render);
           return;
         }
@@ -501,10 +500,8 @@ export function VisionCanvas() {
         const offsets = getOffsets();
         const colors = getColors();
 
-        ctx.globalCompositeOperation = "lighter";
         drawBullseye(ctx, state.target.x + offsets.redX, state.target.y, colors.red, state.targetScale);
         drawBullseye(ctx, state.target.x + offsets.greenX, state.target.y, colors.green, state.targetScale);
-        ctx.globalCompositeOperation = "source-over";
 
         state.splats.forEach(splat => drawSplat(ctx, splat));
         state.updateSplats();
