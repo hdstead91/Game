@@ -140,9 +140,9 @@ export const useVisionGame = create<VisionGameState>()(
       ];
       const color = colorOptions[Math.floor(Math.random() * colorOptions.length)];
       
-      const baseSize = 30 * targetScale;
-      const sizeVariation = 25 * targetScale * Math.random();
-      const randomMultiplier = 0.6 + Math.random() * 0.6;
+      const baseSize = 40 * targetScale;
+      const sizeVariation = 35 * targetScale * Math.random();
+      const randomMultiplier = 0.7 + Math.random() * 0.7;
       
       const splat: Splat = {
         id: splatIdCounter++,

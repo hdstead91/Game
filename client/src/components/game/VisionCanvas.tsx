@@ -131,8 +131,9 @@ export function VisionCanvas() {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     
-    const baseColor = `rgba(${splat.r}, ${splat.g}, ${splat.b}, ${splat.life})`;
-    const lightColor = `rgba(${Math.min(255, splat.r + 40)}, ${Math.min(255, splat.g + 40)}, ${Math.min(255, splat.b + 40)}, ${splat.life * 0.7})`;
+    const alpha = splat.life * 0.7;
+    const baseColor = `rgba(${splat.r}, ${splat.g}, ${splat.b}, ${alpha})`;
+    const lightColor = `rgba(${Math.min(255, splat.r + 40)}, ${Math.min(255, splat.g + 40)}, ${Math.min(255, splat.b + 40)}, ${alpha * 0.7})`;
     
     ctx.fillStyle = baseColor;
     ctx.beginPath();
