@@ -162,7 +162,7 @@ export function SettingsPanel() {
         </SettingRow>
 
         <SettingRow label="Target Size" color="#7CFF6B" bgColor="rgba(124,255,107,0.15)">
-          <Select value={targetScale.toString()} onValueChange={handleTargetScaleChange}>
+          <Select value={targetScale.toFixed(1)} onValueChange={handleTargetScaleChange}>
             <SelectTrigger 
               className="text-white font-bold"
               style={{

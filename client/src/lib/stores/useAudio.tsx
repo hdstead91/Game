@@ -248,9 +248,25 @@ export const useAudio = create<AudioState>((set, get) => ({
     if (isMuted) return;
     if (!initialized) get().initAudio();
     
-    if (successSound) {
-      successSound.play();
-    }
+    if (!audioContext) return;
+    const ctx = audioContext;
+    const now = ctx.currentTime;
+    
+    const notes = [523, 659, 784];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      const startTime = now + i * 0.12;
+      gain.gain.setValueAtTime(0, startTime);
+      gain.gain.linearRampToValueAtTime(0.15, startTime + 0.05);
+      gain.gain.linearRampToValueAtTime(0, startTime + 0.3);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + 0.35);
+    });
   },
   
   playClick: () => {

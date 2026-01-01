@@ -493,6 +493,7 @@ export function VisionCanvas() {
         if (remaining <= 0 && !gameEndedRef.current) {
           gameEndedRef.current = true;
           endGame();
+          playSuccess();
           animationRef.current = requestAnimationFrame(render);
           return;
         }
