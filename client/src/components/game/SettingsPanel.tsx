@@ -48,7 +48,7 @@ export function SettingsPanel() {
     startGame
   } = useVisionGame();
   
-  const { playClick } = useAudio();
+  const { playClick, initAudio } = useAudio();
   
   const handleModeChange = (v: string) => {
     playClick();
@@ -76,6 +76,7 @@ export function SettingsPanel() {
   };
   
   const handleStartGame = () => {
+    initAudio();
     playClick();
     startGame();
   };
