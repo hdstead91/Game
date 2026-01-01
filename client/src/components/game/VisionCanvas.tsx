@@ -220,15 +220,18 @@ export function VisionCanvas() {
         }
         
         ctx.fillStyle = "#000";
-        ctx.font = "bold 20px Inter, sans-serif";
+        ctx.font = "20px Inter, sans-serif";
+        ctx.textAlign = "left";
         ctx.fillText(`Time: ${remaining.toFixed(1)}s`, 10, 30);
-        ctx.fillText(`Score: ${state.score}`, 10, 55);
-        ctx.fillText(`Hits: ${state.hits} | Misses: ${state.misses}`, 10, 80);
-        ctx.fillText(`Prism: ${state.prismDemand} PD`, 10, 105);
+        ctx.fillText(`Prism Demand: ${state.prismDemand}`, 10, 60);
+        const modeDisplay = state.mode.charAt(0).toUpperCase() + state.mode.slice(1);
+        ctx.fillText(`Mode: ${modeDisplay}`, 10, 90);
+        
+        ctx.fillText(`Score: ${state.score}  |  Hits: ${state.hits}  |  Misses: ${state.misses}`, 10, 120);
         
         ctx.font = "12px Inter, sans-serif";
         ctx.fillStyle = "#555";
-        ctx.fillText("Press SPACE to reduce prism demand", 10, 125);
+        ctx.fillText("Press SPACE to reduce prism demand", 10, 140);
 
         const offsets = getOffsets();
         const colors = getColors();
