@@ -53,10 +53,11 @@ export function VisionCanvas() {
 
   const getColors = useCallback(() => {
     const { colorMode } = useVisionGame.getState();
+    const alpha = 0.7;
     if (colorMode === "red-cyan") {
-      return { red: "rgba(255,0,0,1)", green: "rgba(0,255,255,1)" };
+      return { red: `rgba(255,0,0,${alpha})`, green: `rgba(0,255,255,${alpha})` };
     }
-    return { red: "rgba(255,0,0,1)", green: "rgba(0,255,0,1)" };
+    return { red: `rgba(255,0,0,${alpha})`, green: `rgba(0,255,0,${alpha})` };
   }, []);
 
   const drawBullseye = useCallback((ctx: CanvasRenderingContext2D, x: number, y: number, color: string, scale: number) => {
