@@ -12,15 +12,15 @@ function App() {
     <div 
       style={{ 
         width: '100vw', 
-        minHeight: '100vh', 
+        height: '100vh', 
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: '24px',
+        gap: '12px',
         background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #1a1a2e 100%)',
         position: 'relative',
-        padding: '20px 0',
+        overflow: 'hidden',
       }}
     >
       {phase === "menu" && <SplatterBackground />}
@@ -30,16 +30,17 @@ function App() {
       {phase === "menu" && (
         <div style={{ 
           display: 'flex', 
-          flexDirection: 'column',
-          gap: '20px', 
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: '24px', 
           alignItems: 'center',
+          justifyContent: 'center',
           zIndex: 10,
-          maxHeight: '90vh',
-          overflow: 'auto',
+          padding: '10px',
         }}>
           <div style={{
-            width: 'min(500px, 90vw)',
-            height: 'min(350px, 45vh)',
+            width: 340,
+            height: 280,
             background: 'linear-gradient(135deg, rgba(200,200,200,0.9) 0%, rgba(180,180,180,0.9) 100%)',
             border: '4px solid #FF6B9D',
             borderRadius: '24px',
@@ -59,24 +60,24 @@ function App() {
               position: 'relative',
               zIndex: 5,
               background: 'rgba(255,255,255,0.85)',
-              padding: '30px 40px',
-              borderRadius: '20px',
+              padding: '20px 24px',
+              borderRadius: '16px',
               boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
             }}>
               <p style={{ 
-                fontSize: '28px', 
+                fontSize: '20px', 
                 fontWeight: '700',
-                marginBottom: '12px',
+                marginBottom: '8px',
                 color: '#2a2a4a',
               }}>
-                Ready to Train Your Vision?
+                Ready to Train?
               </p>
               <p style={{ 
-                fontSize: '18px', 
+                fontSize: '14px', 
                 opacity: 0.8,
                 color: '#555',
               }}>
-                Put on your anaglyph glasses and hit Start!
+                Put on your glasses and hit Start!
               </p>
             </div>
           </div>

@@ -4,6 +4,7 @@ import { useAudio } from "@/lib/stores/useAudio";
 
 const CANVAS_WIDTH = 800;
 const CANVAS_HEIGHT = 600;
+const DPR = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
 
 function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
@@ -164,79 +165,55 @@ export function VisionCanvas() {
   const exitButtonRef = useRef({ x: 0, y: 0, w: 0, h: 0 });
 
   const drawHudPanel = useCallback((ctx: CanvasRenderingContext2D, state: ReturnType<typeof useVisionGame.getState>, remaining: number) => {
-    const barX = 0;
-    const barY = 0;
-    const barW = CANVAS_WIDTH;
-    const barH = 50;
+    const barH = 44;
     
-    ctx.fillStyle = "rgba(30, 20, 50, 0.88)";
-    ctx.fillRect(barX, barY, barW, barH);
+    ctx.fillStyle = "rgba(20, 15, 35, 0.95)";
+    ctx.fillRect(0, 0, CANVAS_WIDTH, barH);
     
     ctx.strokeStyle = "#FF6B9D";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, barH);
-    ctx.lineTo(barW, barH);
+    ctx.lineTo(CANVAS_WIDTH, barH);
     ctx.stroke();
     
-    const splatColors = ["#FF6B9D", "#00D4FF", "#7CFF6B", "#FFE066", "#B66BFF"];
-    const splatPositions = [
-      { x: 25, y: barH + 8, size: 22 },
-      { x: 180, y: barH + 6, size: 18 },
-      { x: 350, y: barH + 10, size: 20 },
-      { x: 520, y: barH + 5, size: 16 },
-      { x: 700, y: barH + 8, size: 19 },
-    ];
-    splatPositions.forEach((sp, i) => {
-      ctx.fillStyle = splatColors[i];
-      ctx.globalAlpha = 0.7;
-      ctx.beginPath();
-      ctx.arc(sp.x, sp.y, sp.size / 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(sp.x + sp.size * 0.35, sp.y - sp.size * 0.25, sp.size / 4, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
+    ctx.font = "bold 14px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const textY = barH / 2;
     
-    ctx.font = "bold 18px Inter, sans-serif";
-    ctx.textAlign = "left";
-    const textY = 32;
+    const cols = [70, 180, 320, 440, 540];
     
     ctx.fillStyle = "#FFE066";
-    ctx.fillText(`Time: ${remaining.toFixed(0)}s`, 15, textY);
+    ctx.fillText(`${remaining.toFixed(0)}s`, cols[0], textY);
     
     ctx.fillStyle = "#00D4FF";
-    ctx.fillText(`Prism: ${state.prismDemand} PD`, 130, textY);
+    ctx.fillText(`${state.prismDemand} PD`, cols[1], textY);
     
     const modeDisplay = state.mode.charAt(0).toUpperCase() + state.mode.slice(1);
     ctx.fillStyle = "#7CFF6B";
-    ctx.fillText(`Mode: ${modeDisplay}`, 280, textY);
+    ctx.fillText(modeDisplay, cols[2], textY);
     
     ctx.fillStyle = "#FF6B9D";
-    ctx.fillText(`Hits: ${state.hits}`, 430, textY);
+    ctx.fillText(`${state.hits} hits`, cols[3], textY);
     
     ctx.fillStyle = "#FF6B6B";
-    ctx.fillText(`Miss: ${state.misses}`, 510, textY);
+    ctx.fillText(`${state.misses} miss`, cols[4], textY);
     
-    const exitBtnX = CANVAS_WIDTH - 85;
+    const exitBtnX = CANVAS_WIDTH - 70;
     const exitBtnY = 8;
-    const exitBtnW = 75;
-    const exitBtnH = 34;
+    const exitBtnW = 60;
+    const exitBtnH = 28;
     exitButtonRef.current = { x: exitBtnX, y: exitBtnY, w: exitBtnW, h: exitBtnH };
     
-    ctx.fillStyle = "rgba(255, 100, 100, 0.9)";
-    drawRoundedRect(ctx, exitBtnX, exitBtnY, exitBtnW, exitBtnH, 10);
+    ctx.fillStyle = "#cc4444";
+    drawRoundedRect(ctx, exitBtnX, exitBtnY, exitBtnW, exitBtnH, 6);
     ctx.fill();
-    ctx.strokeStyle = "#cc3333";
-    ctx.lineWidth = 2;
-    drawRoundedRect(ctx, exitBtnX, exitBtnY, exitBtnW, exitBtnH, 10);
-    ctx.stroke();
     
     ctx.fillStyle = "#fff";
-    ctx.font = "bold 14px Inter, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("EXIT", exitBtnX + exitBtnW / 2, exitBtnY + 23);
+    ctx.font = "bold 12px Inter, sans-serif";
+    ctx.fillText("EXIT", exitBtnX + exitBtnW / 2, exitBtnY + exitBtnH / 2);
+    ctx.textBaseline = "alphabetic";
     ctx.textAlign = "left";
   }, []);
 
@@ -340,7 +317,7 @@ export function VisionCanvas() {
       if (currentPhase === "playing") {
         if (overExitBtn) {
           canvas.style.cursor = "pointer";
-        } else if (y < 55) {
+        } else if (y < 44) {
           canvas.style.cursor = "default";
         } else {
           canvas.style.cursor = "none";
@@ -439,6 +416,8 @@ export function VisionCanvas() {
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
     const render = () => {
       const currentPhase = useVisionGame.getState().phase;
@@ -451,13 +430,13 @@ export function VisionCanvas() {
       
       if (currentPhase !== "playing") {
         ctx.fillStyle = "#c8c8c8";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         animationRef.current = requestAnimationFrame(render);
         return;
       }
       
       ctx.fillStyle = "#c8c8c8";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
       const state = useVisionGame.getState();
       
@@ -484,7 +463,7 @@ export function VisionCanvas() {
 
         drawHudPanel(ctx, state, remaining);
 
-        if (mousePos.current.y >= 55) {
+        if (mousePos.current.y >= 44) {
           drawPaintballAimer(ctx, mousePos.current.x, mousePos.current.y);
         }
       }
@@ -505,16 +484,15 @@ export function VisionCanvas() {
   return (
     <canvas
       ref={canvasRef}
-      width={CANVAS_WIDTH}
-      height={CANVAS_HEIGHT}
+      width={CANVAS_WIDTH * DPR}
+      height={CANVAS_HEIGHT * DPR}
       style={{ 
+        width: CANVAS_WIDTH,
+        height: CANVAS_HEIGHT,
         cursor: phase === "ended" ? "pointer" : (phase === "playing" ? "none" : "default"),
         border: "4px solid #FF6B9D",
         borderRadius: "16px",
         boxShadow: "0 0 30px rgba(255,107,157,0.4)",
-        maxWidth: "100%",
-        maxHeight: "calc(100vh - 40px)",
-        objectFit: "contain",
       }}
     />
   );

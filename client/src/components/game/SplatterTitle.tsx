@@ -7,15 +7,15 @@ export function SplatterTitle() {
   return (
     <div style={{ textAlign: "center", position: "relative", zIndex: 10 }}>
       <h1 style={{
-        fontSize: "64px",
+        fontSize: "42px",
         fontWeight: "900",
         fontFamily: "Inter, sans-serif",
         margin: 0,
-        letterSpacing: "-2px",
-        textShadow: "4px 4px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000",
+        letterSpacing: "-1px",
+        textShadow: "3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000",
         display: "flex",
         justifyContent: "center",
-        gap: "4px",
+        gap: "2px",
       }}>
         {title.split("").map((char, i) => (
           <span
@@ -23,7 +23,7 @@ export function SplatterTitle() {
             style={{
               color: char === " " ? "transparent" : TITLE_COLORS[i % TITLE_COLORS.length],
               display: "inline-block",
-              transform: `rotate(${(Math.random() - 0.5) * 8}deg)`,
+              transform: `rotate(${(Math.random() - 0.5) * 6}deg)`,
             }}
           >
             {char}
@@ -31,12 +31,12 @@ export function SplatterTitle() {
         ))}
       </h1>
       <p style={{
-        fontSize: "24px",
+        fontSize: "16px",
         fontWeight: "600",
         fontFamily: "Inter, sans-serif",
         color: "white",
-        textShadow: "2px 2px 0 #000",
-        marginTop: "8px",
+        textShadow: "1px 1px 0 #000",
+        marginTop: "4px",
       }}>
         {subtitle}
       </p>
