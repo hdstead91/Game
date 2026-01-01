@@ -127,16 +127,23 @@ export const useVisionGame = create<VisionGameState>()(
     },
     
     addSplat: (x, y, isHit) => {
+      const { targetScale } = get();
       const colorOptions = [
         { r: 255, g: 100, b: 200 },
         { r: 80, g: 200, b: 255 },
         { r: 120, g: 255, b: 120 },
-        { r: 255, g: 180, b: 80 }
+        { r: 255, g: 180, b: 80 },
+        { r: 255, g: 220, b: 100 },
+        { r: 200, g: 100, b: 255 }
       ];
       const missColor = { r: 100, g: 100, b: 100 };
       const color = isHit 
         ? colorOptions[Math.floor(Math.random() * colorOptions.length)]
         : missColor;
+      
+      const baseSize = 20 * targetScale;
+      const sizeVariation = 25 * targetScale * Math.random();
+      const randomMultiplier = 0.6 + Math.random() * 0.8;
       
       const splat: Splat = {
         id: splatIdCounter++,
@@ -146,7 +153,7 @@ export const useVisionGame = create<VisionGameState>()(
         g: color.g,
         b: color.b,
         life: 1.0,
-        size: 25 + Math.random() * 20
+        size: (baseSize + sizeVariation) * randomMultiplier
       };
       set((state) => ({ splats: [...state.splats, splat] }));
     },
