@@ -1,0 +1,143 @@
+// =====================
+// SETTINGS / CONFIG
+// =====================
+let canvasWidth = 800;
+let canvasHeight = 600;
+
+let targetScale = 1.0;          // adjustable target size
+let prismDemand = 0;            // in "units" mapped to pixels
+let mode = "convergence";       // "convergence", "divergence", "jump"
+let colorMode = "red-cyan";     // "red-green" or "red-cyan"
+
+let target = { x: 400, y: 300 };
+let splats = [];
+let hitSounds = [];
+let missSound;
+
+let pxPerPD = 6; // pixel separation per unit prism demand
+
+let sessionTime = 60; // default 60 seconds
+let startTime;
+
+// =====================
+// PRELOAD SOUNDS
+// =====================
+function preload() {
+  hitSounds = [
+    loadSound("https://assets.mixkit.co/sfx/preview/mixkit-splat-arcade-1663.mp3"),
+    loadSound("https://assets.mixkit.co/sfx/preview/mixkit-arcade-splat-impact-1684.mp3"),
+    loadSound("https://assets.mixkit.co/sfx/preview/mixkit-slime-splash-1676.mp3")
+  ];
+  missSound = loadSound("https://assets.mixkit.co/sfx/preview/mixkit-arcade-buzzer-948.wav");
+}
+
+// =====================
+// SETUP
+// =====================
+function setup() {
+  createCanvas(canvasWidth, canvasHeight);
+  startTime = millis();
+}
+
+// =====================
+// DRAW LOOP
+// =====================
+function draw() {
+  background(200);
+
+  // session timer
+  let elapsed = (millis() - startTime) / 1000;
+  let remaining = max(0, sessionTime - elapsed);
+  fill(0);
+  textSize(20);
+  text("Time left: " + remaining.toFixed(1), 10, 30);
+
+  // draw dichoptic target
+  let offsets = getOffsets();
+  let colors = getColors();
+
+  drawBullseye(target.x + offsets.redX, target.y, colors.red);
+  drawBullseye(target.x + offsets.greenX, target.y, colors.green);
+
+  // draw splats
+  for (let i = splats.length - 1; i >= 0; i--) {
+    drawSplat(splats[i]);
+    splats[i].life -= 0.02;
+    if (splats[i].life <= 0) {
+      splats.splice(i, 1);
+    }
+  }
+
+  // draw red paintball cursor
+  drawPaintballAimer(mouseX, mouseY);
+}
+
+// =====================
+// GET OFFSETS
+// =====================
+function getOffsets() {
+  let separation = prismDemand * pxPerPD;
+
+  if (mode === "convergence") {
+    return { redX: +separation, greenX: -separation };
+  }
+  if (mode === "divergence") {
+    return { redX: -separation, greenX: +separation };
+  }
+  if (mode === "jump") {
+    let flip = prismDemand % 2 === 0 ? 1 : -1;
+    return { redX: separation * flip, greenX: -separation * flip };
+  }
+  return { redX: 0, greenX: 0 };
+}
+
+// =====================
+// GET COLORS
+// =====================
+function getColors() {
+  if (colorMode === "red-cyan") {
+    return { red: "rgba(255,0,0,1)", green: "rgba(0,255,255,1)" };
+  }
+  return { red: "rgba(255,0,0,1)", green: "rgba(0,255,0,1)" };
+}
+
+// =====================
+// BULLSEYE TARGET
+// =====================
+function drawBullseye(x, y, color) {
+  const rings = [22, 16, 10, 4];
+  rings.forEach(r => {
+    ctx.beginPath();
+    ctx.arc(x, y, r * targetScale, 0, Math.PI * 2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  });
+}
+
+// =====================
+// PAINTBALL AIMER
+// =====================
+function drawPaintballAimer(x, y) {
+  stroke("red");
+  strokeWeight(2);
+  fill("red");
+  circle(x, y, 4); // center dot
+
+  let gap = 6, length = 8;
+  // top
+  line(x, y - gap, x, y - gap - length);
+  // bottom
+  line(x, y + gap, x, y + gap + length);
+  // left
+  line(x - gap, y, x - gap - length, y);
+  // right
+  line(x + gap, y, x + gap + length, y);
+}
+
+// =====================
+// SPLATS
+// =====================
+function drawSplat(s) {
+  noStroke();
+  fill(`rgba(${s.
