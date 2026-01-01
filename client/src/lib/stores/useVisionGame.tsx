@@ -3,6 +3,7 @@ import { subscribeWithSelector } from "zustand/middleware";
 
 export type GameMode = "convergence" | "divergence" | "jump";
 export type ColorMode = "red-cyan" | "red-green";
+export type CursorColor = "red" | "green" | "cyan";
 export type GamePhase = "menu" | "playing" | "ended";
 
 interface Splat {
@@ -20,6 +21,7 @@ interface VisionGameState {
   phase: GamePhase;
   mode: GameMode;
   colorMode: ColorMode;
+  cursorColor: CursorColor;
   prismDemand: number;
   targetScale: number;
   sessionTime: number;
@@ -35,6 +37,7 @@ interface VisionGameState {
   
   setMode: (mode: GameMode) => void;
   setColorMode: (colorMode: ColorMode) => void;
+  setCursorColor: (cursorColor: CursorColor) => void;
   setPrismDemand: (demand: number) => void;
   setTargetScale: (scale: number) => void;
   setSessionTime: (time: number) => void;
@@ -59,6 +62,7 @@ export const useVisionGame = create<VisionGameState>()(
     phase: "menu",
     mode: "convergence",
     colorMode: "red-green",
+    cursorColor: "red",
     prismDemand: 0,
     targetScale: 1.0,
     sessionTime: 60,
@@ -74,6 +78,7 @@ export const useVisionGame = create<VisionGameState>()(
     
     setMode: (mode) => set({ mode }),
     setColorMode: (colorMode) => set({ colorMode }),
+    setCursorColor: (cursorColor) => set({ cursorColor }),
     setPrismDemand: (prismDemand) => set({ prismDemand }),
     setTargetScale: (targetScale) => set({ targetScale }),
     setSessionTime: (sessionTime) => set({ sessionTime }),

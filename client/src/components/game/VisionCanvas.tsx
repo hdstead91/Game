@@ -82,9 +82,17 @@ export function VisionCanvas() {
   }, []);
 
   const drawPaintballAimer = useCallback((ctx: CanvasRenderingContext2D, x: number, y: number) => {
-    ctx.strokeStyle = "red";
+    const { cursorColor } = useVisionGame.getState();
+    const colorMap: Record<string, string> = {
+      red: "#ff0000",
+      green: "#00ff00",
+      cyan: "#00ffff"
+    };
+    const color = colorMap[cursorColor] || "#ff0000";
+    
+    ctx.strokeStyle = color;
     ctx.lineWidth = 2;
-    ctx.fillStyle = "red";
+    ctx.fillStyle = color;
     
     ctx.beginPath();
     ctx.arc(x, y, 2, 0, Math.PI * 2);

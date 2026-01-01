@@ -1,4 +1,4 @@
-import { useVisionGame, GameMode, ColorMode } from "@/lib/stores/useVisionGame";
+import { useVisionGame, GameMode, ColorMode, CursorColor } from "@/lib/stores/useVisionGame";
 import { useAudio } from "@/lib/stores/useAudio";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -37,10 +37,12 @@ export function SettingsPanel() {
   const {
     mode,
     colorMode,
+    cursorColor,
     targetScale,
     sessionTime,
     setMode,
     setColorMode,
+    setCursorColor,
     setTargetScale,
     setSessionTime,
     startGame
@@ -66,6 +68,11 @@ export function SettingsPanel() {
   const handleSessionTimeChange = (v: string) => {
     playClick();
     setSessionTime(parseInt(v));
+  };
+  
+  const handleCursorColorChange = (v: string) => {
+    playClick();
+    setCursorColor(v as CursorColor);
   };
   
   const handleStartGame = () => {
@@ -188,6 +195,28 @@ export function SettingsPanel() {
               <SelectItem value="180">3 minutes</SelectItem>
               <SelectItem value="240">4 minutes</SelectItem>
               <SelectItem value="300">5 minutes</SelectItem>
+            </SelectContent>
+          </Select>
+        </SettingRow>
+
+        <SettingRow label="Cursor Color (Antisuppression)" color="#B66BFF" bgColor="rgba(182,107,255,0.15)">
+          <Select value={cursorColor} onValueChange={handleCursorColorChange}>
+            <SelectTrigger 
+              className="text-white font-bold"
+              style={{
+                background: "rgba(182,107,255,0.25)",
+                border: "2px solid #B66BFF",
+                borderRadius: "8px",
+                padding: "8px 12px",
+                fontSize: "14px",
+              }}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="red">Red</SelectItem>
+              <SelectItem value="green">Green</SelectItem>
+              <SelectItem value="cyan">Cyan</SelectItem>
             </SelectContent>
           </Select>
         </SettingRow>
