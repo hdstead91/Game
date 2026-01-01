@@ -213,11 +213,11 @@ export function VisionCanvas() {
     ctx.fillStyle = "#FF6B6B";
     ctx.fillText(`${state.misses} miss`, cols[4], textY);
     
-    const fsBtnX = CANVAS_WIDTH - 140;
-    const fsBtnY = 8;
-    const fsBtnW = 60;
-    const fsBtnH = 28;
-    fullscreenButtonRef.current = { x: fsBtnX, y: fsBtnY, w: fsBtnW, h: fsBtnH };
+    const fsBtnX = CANVAS_WIDTH - 145;
+    const fsBtnY = 6;
+    const fsBtnW = 65;
+    const fsBtnH = 32;
+    fullscreenButtonRef.current = { x: fsBtnX - 5, y: fsBtnY - 5, w: fsBtnW + 10, h: fsBtnH + 10 };
     
     ctx.fillStyle = "#6B5BFF";
     drawRoundedRect(ctx, fsBtnX, fsBtnY, fsBtnW, fsBtnH, 6);
@@ -229,11 +229,11 @@ export function VisionCanvas() {
     ctx.textBaseline = "middle";
     ctx.fillText("FULL", fsBtnX + fsBtnW / 2, fsBtnY + fsBtnH / 2);
     
-    const exitBtnX = CANVAS_WIDTH - 70;
-    const exitBtnY = 8;
-    const exitBtnW = 60;
-    const exitBtnH = 28;
-    exitButtonRef.current = { x: exitBtnX, y: exitBtnY, w: exitBtnW, h: exitBtnH };
+    const exitBtnX = CANVAS_WIDTH - 72;
+    const exitBtnY = 6;
+    const exitBtnW = 65;
+    const exitBtnH = 32;
+    exitButtonRef.current = { x: exitBtnX - 5, y: exitBtnY - 5, w: exitBtnW + 10, h: exitBtnH + 10 };
     
     ctx.fillStyle = "#cc4444";
     drawRoundedRect(ctx, exitBtnX, exitBtnY, exitBtnW, exitBtnH, 6);
