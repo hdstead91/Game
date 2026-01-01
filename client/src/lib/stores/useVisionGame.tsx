@@ -161,7 +161,7 @@ export const useVisionGame = create<VisionGameState>()(
     updateSplats: () => {
       set((state) => ({
         splats: state.splats
-          .map(s => ({ ...s, life: s.life - 0.008 }))
+          .map(s => ({ ...s, life: s.life - 0.004 }))
           .filter(s => s.life > 0)
       }));
     },
