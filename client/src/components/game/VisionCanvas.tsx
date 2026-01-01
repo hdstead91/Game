@@ -2,8 +2,8 @@ import { useRef, useEffect, useCallback } from "react";
 import { useVisionGame } from "@/lib/stores/useVisionGame";
 import { useAudio } from "@/lib/stores/useAudio";
 
-const CANVAS_WIDTH = 1000;
-const CANVAS_HEIGHT = 700;
+const CANVAS_WIDTH = 1200;
+const CANVAS_HEIGHT = 800;
 const DPR = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
 
 function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
