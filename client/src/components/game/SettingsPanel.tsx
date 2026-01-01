@@ -39,12 +39,12 @@ export function SettingsPanel() {
     mode,
     colorMode,
     cursorColor,
-    targetScale,
+    selectedSizes,
     sessionTime,
     setMode,
     setColorMode,
     setCursorColor,
-    setTargetScale,
+    toggleTargetSize,
     setSessionTime,
     startGame
   } = useVisionGame();
@@ -67,10 +67,20 @@ export function SettingsPanel() {
     setColorMode(v as ColorMode);
   };
   
-  const handleTargetScaleChange = (v: string) => {
+  const handleToggleSize = (size: number) => {
     playClick();
-    setTargetScale(parseFloat(v));
+    toggleTargetSize(size);
   };
+  
+  const sizeOptions = [
+    { value: 0.8, label: "XS" },
+    { value: 1.0, label: "S" },
+    { value: 1.2, label: "MS" },
+    { value: 1.4, label: "M" },
+    { value: 1.6, label: "ML" },
+    { value: 1.8, label: "L" },
+    { value: 2.0, label: "XL" },
+  ];
   
   const handleSessionTimeChange = (v: string) => {
     playClick();
@@ -161,31 +171,45 @@ export function SettingsPanel() {
           </Select>
         </SettingRow>
 
-        <SettingRow label="Target Size" color="#7CFF6B" bgColor="rgba(124,255,107,0.15)">
-          <Select value={targetScale.toFixed(1)} onValueChange={handleTargetScaleChange}>
-            <SelectTrigger 
-              className="text-white font-bold"
-              style={{
-                background: "rgba(124,255,107,0.25)",
-                border: "2px solid #7CFF6B",
-                borderRadius: "8px",
-                padding: "8px 12px",
-                fontSize: "14px",
-              }}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="0.8">Extra Small</SelectItem>
-              <SelectItem value="1.0">Small</SelectItem>
-              <SelectItem value="1.2">Medium-Small</SelectItem>
-              <SelectItem value="1.4">Medium</SelectItem>
-              <SelectItem value="1.6">Medium-Large</SelectItem>
-              <SelectItem value="1.8">Large</SelectItem>
-              <SelectItem value="2.0">Extra Large</SelectItem>
-            </SelectContent>
-          </Select>
-        </SettingRow>
+        <div style={{
+          background: "rgba(124,255,107,0.15)",
+          borderRadius: "10px",
+          padding: "8px 10px",
+        }}>
+          <div style={{
+            fontSize: "12px",
+            fontWeight: "700",
+            color: "#7CFF6B",
+            marginBottom: "6px",
+            textShadow: "1px 1px 0 rgba(0,0,0,0.5)",
+          }}>
+            Target Sizes (select multiple)
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
+            {sizeOptions.map((opt) => {
+              const isSelected = selectedSizes.includes(opt.value);
+              return (
+                <button
+                  key={opt.value}
+                  onClick={() => handleToggleSize(opt.value)}
+                  style={{
+                    padding: "4px 8px",
+                    fontSize: "11px",
+                    fontWeight: "700",
+                    background: isSelected ? "#7CFF6B" : "rgba(124,255,107,0.2)",
+                    border: `2px solid ${isSelected ? "#7CFF6B" : "rgba(124,255,107,0.5)"}`,
+                    borderRadius: "6px",
+                    color: isSelected ? "#000" : "#7CFF6B",
+                    cursor: "pointer",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         <SettingRow label="Session Time" color="#FFE066" bgColor="rgba(255,224,102,0.15)">
           <Select value={sessionTime.toString()} onValueChange={handleSessionTimeChange}>
