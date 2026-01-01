@@ -153,7 +153,9 @@ export function VisionCanvas() {
       const hitRadius = 25 * targetScale;
       
       if (distance < hitRadius) {
+        const { increasePrismDemand } = useVisionGame.getState();
         recordHit();
+        increasePrismDemand();
         addSplat(clickX, clickY, true);
         playHit();
         moveTarget(CANVAS_WIDTH, CANVAS_HEIGHT);
@@ -163,8 +165,20 @@ export function VisionCanvas() {
       }
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        const { reducePrismDemand } = useVisionGame.getState();
+        reducePrismDemand();
+      }
+    };
+
     canvas.addEventListener("click", handleClick);
-    return () => canvas.removeEventListener("click", handleClick);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      canvas.removeEventListener("click", handleClick);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [phase, getOffsets, moveTarget, playHit]);
 
   useEffect(() => {
@@ -210,6 +224,11 @@ export function VisionCanvas() {
         ctx.fillText(`Time: ${remaining.toFixed(1)}s`, 10, 30);
         ctx.fillText(`Score: ${state.score}`, 10, 55);
         ctx.fillText(`Hits: ${state.hits} | Misses: ${state.misses}`, 10, 80);
+        ctx.fillText(`Prism: ${state.prismDemand} PD`, 10, 105);
+        
+        ctx.font = "12px Inter, sans-serif";
+        ctx.fillStyle = "#555";
+        ctx.fillText("Press SPACE to reduce prism demand", 10, 125);
 
         const offsets = getOffsets();
         const colors = getColors();

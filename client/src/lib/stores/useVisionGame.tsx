@@ -31,6 +31,7 @@ interface VisionGameState {
   hits: number;
   misses: number;
   startTime: number | null;
+  maxPrismDemand: number;
   
   setMode: (mode: GameMode) => void;
   setColorMode: (colorMode: ColorMode) => void;
@@ -47,6 +48,8 @@ interface VisionGameState {
   updateSplats: () => void;
   recordHit: () => void;
   recordMiss: () => void;
+  reducePrismDemand: () => void;
+  increasePrismDemand: () => void;
 }
 
 let splatIdCounter = 0;
@@ -67,6 +70,7 @@ export const useVisionGame = create<VisionGameState>()(
     hits: 0,
     misses: 0,
     startTime: null,
+    maxPrismDemand: 0,
     
     setMode: (mode) => set({ mode }),
     setColorMode: (colorMode) => set({ colorMode }),
@@ -80,7 +84,9 @@ export const useVisionGame = create<VisionGameState>()(
       score: 0,
       hits: 0,
       misses: 0,
-      splats: []
+      splats: [],
+      prismDemand: 0,
+      maxPrismDemand: 0
     }),
     
     endGame: () => set({ phase: "ended" }),
@@ -91,7 +97,9 @@ export const useVisionGame = create<VisionGameState>()(
       score: 0,
       hits: 0,
       misses: 0,
-      splats: []
+      splats: [],
+      prismDemand: 0,
+      maxPrismDemand: 0
     }),
     
     moveTarget: (canvasWidth, canvasHeight) => {
@@ -112,15 +120,26 @@ export const useVisionGame = create<VisionGameState>()(
     },
     
     addSplat: (x, y, isHit) => {
+      const colorOptions = [
+        { r: 255, g: 100, b: 200 },
+        { r: 80, g: 200, b: 255 },
+        { r: 120, g: 255, b: 120 },
+        { r: 255, g: 180, b: 80 }
+      ];
+      const missColor = { r: 100, g: 100, b: 100 };
+      const color = isHit 
+        ? colorOptions[Math.floor(Math.random() * colorOptions.length)]
+        : missColor;
+      
       const splat: Splat = {
         id: splatIdCounter++,
         x,
         y,
-        r: isHit ? 50 + Math.random() * 50 : 200 + Math.random() * 55,
-        g: isHit ? 150 + Math.random() * 100 : 50 + Math.random() * 50,
-        b: isHit ? 50 + Math.random() * 50 : 50 + Math.random() * 50,
+        r: color.r,
+        g: color.g,
+        b: color.b,
         life: 1.0,
-        size: 15 + Math.random() * 20
+        size: 25 + Math.random() * 20
       };
       set((state) => ({ splats: [...state.splats, splat] }));
     },
@@ -141,6 +160,18 @@ export const useVisionGame = create<VisionGameState>()(
     recordMiss: () => set((state) => ({ 
       misses: state.misses + 1,
       score: Math.max(0, state.score - 2)
-    }))
+    })),
+    
+    reducePrismDemand: () => set((state) => ({
+      prismDemand: Math.max(0, state.prismDemand - 1)
+    })),
+    
+    increasePrismDemand: () => set((state) => {
+      const newPrism = state.prismDemand + 1;
+      return {
+        prismDemand: newPrism,
+        maxPrismDemand: Math.max(state.maxPrismDemand, newPrism)
+      };
+    })
   }))
 );

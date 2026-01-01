@@ -2,14 +2,14 @@ import { useVisionGame } from "@/lib/stores/useVisionGame";
 import { Button } from "@/components/ui/button";
 
 export function GameOverScreen() {
-  const { score, hits, misses, resetGame } = useVisionGame();
+  const { score, hits, misses, maxPrismDemand, resetGame } = useVisionGame();
   
   const accuracy = hits + misses > 0 
     ? ((hits / (hits + misses)) * 100).toFixed(1)
     : "0.0";
 
   return (
-    <div className="bg-gray-900 text-white p-8 rounded-lg text-center space-y-6 min-w-[300px]">
+    <div className="bg-gray-900 text-white p-8 rounded-lg text-center space-y-6 min-w-[320px]">
       <h2 className="text-2xl font-bold">Session Complete!</h2>
       
       <div className="space-y-3">
@@ -17,7 +17,7 @@ export function GameOverScreen() {
         <div className="text-gray-400">Final Score</div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 text-center">
+      <div className="grid grid-cols-2 gap-4 text-center">
         <div>
           <div className="text-2xl font-bold text-green-500">{hits}</div>
           <div className="text-sm text-gray-400">Hits</div>
@@ -29,6 +29,10 @@ export function GameOverScreen() {
         <div>
           <div className="text-2xl font-bold text-blue-400">{accuracy}%</div>
           <div className="text-sm text-gray-400">Accuracy</div>
+        </div>
+        <div>
+          <div className="text-2xl font-bold text-purple-400">{maxPrismDemand} PD</div>
+          <div className="text-sm text-gray-400">Max Prism</div>
         </div>
       </div>
 
