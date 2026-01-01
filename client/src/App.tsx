@@ -1,73 +1,87 @@
-import { Canvas } from "@react-three/fiber";
-import { Suspense, useEffect, useState } from "react";
-import { KeyboardControls } from "@react-three/drei";
-// import { useAudio } from "./lib/stores/useAudio";
+import { useEffect } from "react";
+import { useVisionGame } from "./lib/stores/useVisionGame";
+import { useAudio } from "./lib/stores/useAudio";
+import { VisionCanvas } from "./components/game/VisionCanvas";
+import { SettingsPanel } from "./components/game/SettingsPanel";
+import { GameOverScreen } from "./components/game/GameOverScreen";
 import "@fontsource/inter";
 
-// Import our game components
-
-// Define control keys for the game
-// const controls = [
-//   { name: "forward", keys: ["KeyW", "ArrowUp"] },
-//   { name: "backward", keys: ["KeyS", "ArrowDown"] },
-//   { name: "leftward", keys: ["KeyA", "ArrowLeft"] },
-//   { name: "rightward", keys: ["KeyD", "ArrowRight"] },
-//   { name: "punch", keys: ["KeyJ"] },
-//   { name: "kick", keys: ["KeyK"] },
-//   { name: "block", keys: ["KeyL"] },
-//   { name: "special", keys: ["Space"] },
-// ];
-
-// Main App component
 function App() {
-  //const { gamePhase } = useFighting();
-  const [showCanvas, setShowCanvas] = useState(false);
+  const { phase } = useVisionGame();
+  const { setHitSound, setSuccessSound } = useAudio();
 
-  // Show the canvas once everything is loaded
   useEffect(() => {
-    setShowCanvas(true);
-  }, []);
+    const hitSound = new Audio("/sounds/hit.mp3");
+    hitSound.volume = 0.5;
+    setHitSound(hitSound);
+
+    const successSound = new Audio("/sounds/success.mp3");
+    successSound.volume = 0.5;
+    setSuccessSound(successSound);
+  }, [setHitSound, setSuccessSound]);
 
   return (
-    <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}/>
-    // {showCanvas && (
-    //   <KeyboardControls map={controls}>
-    //     {gamePhase === 'menu' && <Menu />}
+    <div 
+      style={{ 
+        width: '100vw', 
+        height: '100vh', 
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '20px',
+        backgroundColor: '#1a1a2e',
+        position: 'relative',
+        overflow: 'hidden'
+      }}
+    >
+      <h1 style={{ 
+        color: 'white', 
+        fontSize: '28px', 
+        fontWeight: 'bold',
+        fontFamily: 'Inter, sans-serif',
+        margin: 0
+      }}>
+        Vision Training - Dichoptic Target Practice
+      </h1>
 
-    //     {gamePhase === 'character_selection' && <CharacterSelection />}
+      {phase === "menu" && (
+        <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
+          <div style={{
+            width: 800,
+            height: 600,
+            backgroundColor: '#c8c8c8',
+            border: '2px solid #333',
+            borderRadius: '8px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            <div style={{ 
+              textAlign: 'center', 
+              color: '#333',
+              fontFamily: 'Inter, sans-serif'
+            }}>
+              <p style={{ fontSize: '24px', marginBottom: '10px' }}>
+                Configure settings and click Start Training
+              </p>
+              <p style={{ fontSize: '16px', opacity: 0.7 }}>
+                Wear red/cyan or red/green anaglyph glasses
+              </p>
+            </div>
+          </div>
+          <SettingsPanel />
+        </div>
+      )}
 
-    //     {(gamePhase === 'fighting' || gamePhase === 'round_end' || gamePhase === 'match_end') && (
-    //       <>
-    //         <Canvas
-    //           shadows
-    //           camera={{
-    //             position: [0, 2, 8],
-    //             fov: 45,
-    //             near: 0.1,
-    //             far: 1000
-    //           }}
-    //           gl={{
-    //             antialias: true,
-    //             powerPreference: "default"
-    //           }}
-    //         >
-    //           <color attach="background" args={["#111111"]} />
+      {phase === "playing" && (
+        <VisionCanvas />
+      )}
 
-    //           {/* Lighting */}
-    //           <Lights />
-
-    //           <Suspense fallback={null}>
-    //           </Suspense>
-    //         </Canvas>
-    //         <GameUI />
-    //       </>
-    //     )}
-
-    //     <ShortcutManager />
-    //     <SoundManager />
-    //   </KeyboardControls>
-    // )}
-    //</div>
+      {phase === "ended" && (
+        <GameOverScreen />
+      )}
+    </div>
   );
 }
 

@@ -1,0 +1,157 @@
+// =====================
+// SETTINGS / CONFIG
+// =====================
+let canvasWidth = 800;
+let canvasHeight = 600;
+
+let targetScale = 1.0;          // adjustable target size
+let prismDemand = 0;            // in "units" mapped to pixels
+let mode = "convergence";       // "convergence", "divergence", "jump"
+let colorMode = "red-cyan";     // "red-green" or "red-cyan"
+
+let target = { x: 400, y: 300 };
+let splats = [];
+let hitSounds = [];
+let missSound;
+
+let pxPerPD = 6; // pixel separation per unit prism demand
+
+let sessionTime = 60; // default 60 seconds
+let startTime;
+let gameStarted = false;
+
+// UI elements
+let startButton;
+let colorSelect;
+let sizeSelect;
+let timeSelect;
+
+// =====================
+// PRELOAD SOUNDS
+// =====================
+function preload() {
+  hitSounds = [
+    loadSound("https://assets.mixkit.co/sfx/preview/mixkit-splat-arcade-1663.mp3"),
+    loadSound("https://assets.mixkit.co/sfx/preview/mixkit-arcade-splat-impact-1684.mp3"),
+    loadSound("https://assets.mixkit.co/sfx/preview/mixkit-slime-splash-1676.mp3")
+  ];
+  missSound = loadSound("https://assets.mixkit.co/sfx/preview/mixkit-arcade-buzzer-948.wav");
+}
+
+// =====================
+// SETUP
+// =====================
+function setup() {
+  createCanvas(canvasWidth, canvasHeight);
+  setupMenu();
+}
+
+// =====================
+// DRAW LOOP
+// =====================
+function draw() {
+  background(200);
+
+  if (!gameStarted) return; // show menu only
+
+  // session timer
+  let elapsed = (millis() - startTime) / 1000;
+  let remaining = max(0, sessionTime - elapsed);
+  fill(0);
+  textSize(20);
+  text("Time left: " + remaining.toFixed(1), 10, 30);
+
+  // draw dichoptic target
+  let offsets = getOffsets();
+  let colors = getColors();
+
+  drawBullseye(target.x + offsets.redX, target.y, colors.red);
+  drawBullseye(target.x + offsets.greenX, target.y, colors.green);
+
+  // draw splats
+  for (let i = splats.length - 1; i >= 0; i--) {
+    drawSplat(splats[i]);
+    splats[i].life -= 0.02;
+    if (splats[i].life <= 0) {
+      splats.splice(i, 1);
+    }
+  }
+
+  // draw red paintball cursor
+  drawPaintballAimer(mouseX, mouseY);
+}
+
+// =====================
+// UI MENU
+// =====================
+function setupMenu() {
+  // Color mode
+  colorSelect = createSelect();
+  colorSelect.position(20, 50);
+  colorSelect.option("Red/Green", "red-green");
+  colorSelect.option("Red/Cyan", "red-cyan");
+  colorSelect.selected("red-cyan");
+
+  // Target size
+  sizeSelect = createSelect();
+  sizeSelect.position(20, 90);
+  sizeSelect.option("Small", 0.8);
+  sizeSelect.option("Medium", 1.0);
+  sizeSelect.option("Large", 1.2);
+  sizeSelect.selected(1.0);
+
+  // Session time
+  timeSelect = createSelect();
+  timeSelect.position(20, 130);
+  for (let t = 1; t <= 5; t++) {
+    timeSelect.option(t + " min", t * 60);
+  }
+  timeSelect.selected(60);
+
+  // Start button
+  startButton = createButton("Start Game");
+  startButton.position(20, 170);
+  startButton.mousePressed(startGame);
+}
+
+function startGame() {
+  // read selections
+  colorMode = colorSelect.value();
+  targetScale = float(sizeSelect.value());
+  sessionTime = int(timeSelect.value());
+
+  startTime = millis();
+  gameStarted = true;
+
+  // hide menu
+  colorSelect.hide();
+  sizeSelect.hide();
+  timeSelect.hide();
+  startButton.hide();
+}
+
+// =====================
+// GET OFFSETS
+// =====================
+function getOffsets() {
+  let separation = prismDemand * pxPerPD;
+
+  if (mode === "convergence") {
+    return { redX: +separation, greenX: -separation };
+  }
+  if (mode === "divergence") {
+    return { redX: -separation, greenX: +separation };
+  }
+  if (mode === "jump") {
+    let flip = prismDemand % 2 === 0 ? 1 : -1;
+    return { redX: separation * flip, greenX: -separation * flip };
+  }
+  return { redX: 0, greenX: 0 };
+}
+
+// =====================
+// GET COLORS
+// =====================
+function getColors() {
+  if (colorMode === "red-cyan") {
+    retur
