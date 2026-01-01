@@ -24,67 +24,80 @@ function createSplatSound(isHit: boolean) {
   const ctx = audioContext;
   const now = ctx.currentTime;
   
-  const oscillator = ctx.createOscillator();
-  const gainNode = ctx.createGain();
-  const filter = ctx.createBiquadFilter();
-  
-  oscillator.connect(filter);
-  filter.connect(gainNode);
-  gainNode.connect(ctx.destination);
-  
   if (isHit) {
-    const baseFreq = 150 + Math.random() * 100;
-    oscillator.type = "sawtooth";
-    oscillator.frequency.setValueAtTime(baseFreq + 200, now);
-    oscillator.frequency.exponentialRampToValueAtTime(baseFreq - 50, now + 0.15);
+    const duration = 0.12 + Math.random() * 0.08;
+    const noiseLength = Math.floor(ctx.sampleRate * duration);
+    const noiseBuffer = ctx.createBuffer(1, noiseLength, ctx.sampleRate);
+    const noiseData = noiseBuffer.getChannelData(0);
     
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(2000, now);
-    filter.frequency.exponentialRampToValueAtTime(200, now + 0.2);
-    filter.Q.value = 5;
-    
-    gainNode.gain.setValueAtTime(0.4, now);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-    
-    oscillator.start(now);
-    oscillator.stop(now + 0.25);
+    for (let i = 0; i < noiseLength; i++) {
+      const t = i / noiseLength;
+      const envelope = Math.pow(1 - t, 2);
+      const burstEnvelope = i < noiseLength * 0.1 ? (i / (noiseLength * 0.1)) : 1;
+      noiseData[i] = (Math.random() * 2 - 1) * envelope * burstEnvelope;
+    }
     
     const noise = ctx.createBufferSource();
-    const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
-    const noiseData = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < noiseData.length; i++) {
-      noiseData[i] = (Math.random() * 2 - 1) * 0.3;
-    }
     noise.buffer = noiseBuffer;
     
-    const noiseGain = ctx.createGain();
-    const noiseFilter = ctx.createBiquadFilter();
-    noiseFilter.type = "bandpass";
-    noiseFilter.frequency.value = 800 + Math.random() * 400;
-    noiseFilter.Q.value = 2;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(3000 + Math.random() * 2000, now);
+    filter.frequency.exponentialRampToValueAtTime(400, now + duration);
+    filter.Q.value = 1 + Math.random() * 2;
     
-    noise.connect(noiseFilter);
-    noiseFilter.connect(noiseGain);
-    noiseGain.connect(ctx.destination);
+    const gainNode = ctx.createGain();
+    gainNode.gain.setValueAtTime(0.5 + Math.random() * 0.2, now);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, now + duration);
     
-    noiseGain.gain.setValueAtTime(0.25, now);
-    noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+    noise.connect(filter);
+    filter.connect(gainNode);
+    gainNode.connect(ctx.destination);
     
     noise.start(now);
-    noise.stop(now + 0.15);
+    noise.stop(now + duration);
+    
+    const popOsc = ctx.createOscillator();
+    const popGain = ctx.createGain();
+    popOsc.type = "sine";
+    popOsc.frequency.setValueAtTime(300 + Math.random() * 200, now);
+    popOsc.frequency.exponentialRampToValueAtTime(80, now + 0.05);
+    popGain.gain.setValueAtTime(0.3, now);
+    popGain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+    popOsc.connect(popGain);
+    popGain.connect(ctx.destination);
+    popOsc.start(now);
+    popOsc.stop(now + 0.05);
+    
   } else {
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(200, now);
-    oscillator.frequency.exponentialRampToValueAtTime(80, now + 0.3);
+    const duration = 0.15;
+    const noiseLength = Math.floor(ctx.sampleRate * duration);
+    const noiseBuffer = ctx.createBuffer(1, noiseLength, ctx.sampleRate);
+    const noiseData = noiseBuffer.getChannelData(0);
     
+    for (let i = 0; i < noiseLength; i++) {
+      const t = i / noiseLength;
+      const envelope = Math.pow(1 - t, 1.5);
+      noiseData[i] = (Math.random() * 2 - 1) * envelope * 0.5;
+    }
+    
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuffer;
+    
+    const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.value = 400;
+    filter.frequency.value = 600;
     
-    gainNode.gain.setValueAtTime(0.25, now);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+    const gainNode = ctx.createGain();
+    gainNode.gain.setValueAtTime(0.3, now);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, now + duration);
     
-    oscillator.start(now);
-    oscillator.stop(now + 0.35);
+    noise.connect(filter);
+    filter.connect(gainNode);
+    gainNode.connect(ctx.destination);
+    
+    noise.start(now);
+    noise.stop(now + duration);
   }
 }
 

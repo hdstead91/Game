@@ -64,7 +64,7 @@ export function VisionCanvas() {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     
-    const rings = [24, 18, 12, 6];
+    const rings = [32, 24, 16, 8];
     rings.forEach((r, i) => {
       ctx.beginPath();
       ctx.arc(Math.round(x * 2) / 2, Math.round(y * 2) / 2, r * scale, 0, Math.PI * 2);
