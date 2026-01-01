@@ -53,11 +53,10 @@ export function VisionCanvas() {
 
   const getColors = useCallback(() => {
     const { colorMode } = useVisionGame.getState();
-    const alpha = 0.7;
     if (colorMode === "red-cyan") {
-      return { red: `rgba(255,0,0,${alpha})`, green: `rgba(0,255,255,${alpha})` };
+      return { red: "rgb(255,0,0)", green: "rgb(0,255,255)" };
     }
-    return { red: `rgba(255,0,0,${alpha})`, green: `rgba(0,255,0,${alpha})` };
+    return { red: "rgb(255,0,0)", green: "rgb(0,255,0)" };
   }, []);
 
   const drawBullseye = useCallback((ctx: CanvasRenderingContext2D, x: number, y: number, color: string, scale: number) => {
@@ -334,8 +333,10 @@ export function VisionCanvas() {
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+      const scaleX = CANVAS_WIDTH / rect.width;
+      const scaleY = CANVAS_HEIGHT / rect.height;
+      const x = (e.clientX - rect.left) * scaleX;
+      const y = (e.clientY - rect.top) * scaleY;
       mousePos.current = { x, y };
       
       const currentPhase = useVisionGame.getState().phase;
@@ -388,8 +389,10 @@ export function VisionCanvas() {
 
     const handleClick = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const clickY = e.clientY - rect.top;
+      const scaleX = CANVAS_WIDTH / rect.width;
+      const scaleY = CANVAS_HEIGHT / rect.height;
+      const clickX = (e.clientX - rect.left) * scaleX;
+      const clickY = (e.clientY - rect.top) * scaleY;
       
       const exitBtn = exitButtonRef.current;
       if (clickX >= exitBtn.x && clickX <= exitBtn.x + exitBtn.w &&
@@ -498,8 +501,10 @@ export function VisionCanvas() {
         const offsets = getOffsets();
         const colors = getColors();
 
+        ctx.globalCompositeOperation = "lighter";
         drawBullseye(ctx, state.target.x + offsets.redX, state.target.y, colors.red, state.targetScale);
         drawBullseye(ctx, state.target.x + offsets.greenX, state.target.y, colors.green, state.targetScale);
+        ctx.globalCompositeOperation = "source-over";
 
         state.splats.forEach(splat => drawSplat(ctx, splat));
         state.updateSplats();
