@@ -242,6 +242,9 @@ export function SettingsPanel() {
           background: "rgba(182,107,255,0.1)",
           borderRadius: "10px",
           border: "2px solid rgba(182,107,255,0.3)",
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
         }}>
           <SettingRow label="Cursor Color (Antisuppression)" color="#B66BFF" bgColor="rgba(182,107,255,0.15)">
             <Select value={cursorColor} onValueChange={handleCursorColorChange}>
@@ -264,6 +267,31 @@ export function SettingsPanel() {
               </SelectContent>
             </Select>
           </SettingRow>
+          
+          <button
+            onClick={() => {
+              playClick();
+              if (document.fullscreenElement) {
+                document.exitFullscreen();
+              } else {
+                document.documentElement.requestFullscreen();
+              }
+            }}
+            style={{
+              width: "100%",
+              padding: "10px",
+              fontSize: "13px",
+              fontWeight: "700",
+              background: "linear-gradient(135deg, rgba(255,107,157,0.4) 0%, rgba(182,107,255,0.4) 100%)",
+              border: "2px solid #FF6B9D",
+              borderRadius: "8px",
+              color: "#fff",
+              cursor: "pointer",
+              textShadow: "1px 1px 0 rgba(0,0,0,0.5)",
+            }}
+          >
+            Toggle Fullscreen (ESC to exit)
+          </button>
         </div>
       )}
 
