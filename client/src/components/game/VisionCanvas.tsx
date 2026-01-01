@@ -278,7 +278,7 @@ export function VisionCanvas() {
       { label: "Session Length", value: `${state.sessionTime}s`, color: "#FF6B9D" },
       { label: "Total Hits", value: state.hits.toString(), color: "#7CFF6B" },
       { label: "Total Misses", value: state.misses.toString(), color: "#FF6B6B" },
-      { label: "Max Prism Demand", value: `${state.maxPrismDemand} PD`, color: "#B66BFF" },
+      { label: "Max Prism", value: `${state.maxPrismDemand} PD`, color: "#B66BFF" },
     ];
     
     const startX = panelX + 30;

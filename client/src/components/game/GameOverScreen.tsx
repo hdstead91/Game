@@ -32,7 +32,7 @@ export function GameOverScreen() {
         </div>
         <div>
           <div className="text-2xl font-bold text-purple-400">{maxPrismDemand} PD</div>
-          <div className="text-sm text-gray-400">Max Prism</div>
+          <div className="text-sm text-gray-400">Best Level</div>
         </div>
       </div>
 
