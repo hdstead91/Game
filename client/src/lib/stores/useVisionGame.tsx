@@ -170,19 +170,18 @@ export const useVisionGame = create<VisionGameState>()(
     })),
     
     reducePrismDemand: () => set((state) => {
-      if (state.prismDemand > 0) {
-        return { prismDemand: state.prismDemand - 1 };
-      } else {
-        const newMode = state.mode === "convergence" ? "divergence" : "convergence";
-        return { mode: newMode, prismDemand: 1 };
-      }
+      const newPrism = state.prismDemand - 1;
+      return { 
+        prismDemand: newPrism,
+        maxPrismDemand: Math.max(state.maxPrismDemand, Math.abs(newPrism))
+      };
     }),
     
     increasePrismDemand: () => set((state) => {
       const newPrism = state.prismDemand + 1;
       return {
         prismDemand: newPrism,
-        maxPrismDemand: Math.max(state.maxPrismDemand, newPrism)
+        maxPrismDemand: Math.max(state.maxPrismDemand, Math.abs(newPrism))
       };
     })
   }))

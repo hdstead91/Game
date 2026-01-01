@@ -196,7 +196,8 @@ export function VisionCanvas() {
     ctx.fillText(`${remaining.toFixed(0)}s`, cols[0], textY);
     
     ctx.fillStyle = "#00D4FF";
-    ctx.fillText(`${state.prismDemand} PD`, cols[1], textY);
+    const pdDisplay = state.prismDemand < 0 ? `${Math.abs(state.prismDemand)} PD (-)` : `${state.prismDemand} PD`;
+    ctx.fillText(pdDisplay, cols[1], textY);
     
     const modeDisplay = state.mode.charAt(0).toUpperCase() + state.mode.slice(1);
     ctx.fillStyle = "#7CFF6B";
