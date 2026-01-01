@@ -164,9 +164,14 @@ export const useVisionGame = create<VisionGameState>()(
       score: Math.max(0, state.score - 2)
     })),
     
-    reducePrismDemand: () => set((state) => ({
-      prismDemand: Math.max(0, state.prismDemand - 1)
-    })),
+    reducePrismDemand: () => set((state) => {
+      if (state.prismDemand > 0) {
+        return { prismDemand: state.prismDemand - 1 };
+      } else {
+        const newMode = state.mode === "convergence" ? "divergence" : "convergence";
+        return { mode: newMode, prismDemand: 1 };
+      }
+    }),
     
     increasePrismDemand: () => set((state) => {
       const newPrism = state.prismDemand + 1;

@@ -1,0 +1,149 @@
+// ===================
+// 1. Cursor & Hover
+// ===================
+function setupCursor() {
+  cursorImage = loadImage("paintball_cursor.png"); // load your paintball aimer graphic
+}
+
+function drawCursor() {
+  // Hide default cursor
+  noCursor();
+  // Draw cursor image at mouse
+  image(cursorImage, mouseX - 16, mouseY - 16, 32, 32);
+}
+
+// Change cursor over top bar
+function checkCursorHover() {
+  if (mouseY < topBarHeight) {
+    cursor(HAND); // pointer
+  } else {
+    noCursor(); // paintball drawn
+  }
+}
+
+// ===================
+// 2. Top HUD Bar
+// ===================
+let topBarHeight = 50;
+
+function drawTopBar() {
+  fill(255, 255, 255, 180); // semi-transparent
+  stroke(200, 150, 255); // fun border color
+  strokeWeight(3);
+  rect(0, 0, width, topBarHeight);
+  
+  noStroke();
+  fill(0);
+  textSize(18);
+  textAlign(LEFT);
+  text("Prism: " + prismDemand, 10, 30);
+  text("Mode: " + mode, 150, 30);
+  text("Timer: " + remainingTime, 300, 30);
+  
+  // Exit button
+  fill(255, 150, 150);
+  rect(width - 110, 10, 100, 30, 8);
+  fill(0);
+  textAlign(CENTER, CENTER);
+  text("Exit / Restart", width - 60, 25);
+}
+
+// Detect click on exit
+function mousePressedTopBar() {
+  if (mouseY < topBarHeight && mouseX > width - 110) {
+    resetGameToLanding();
+    playMenuClickSound();
+  }
+}
+
+// ===================
+// 3. Hit Accuracy
+// ===================
+function checkHit(x, y) {
+  let dx = x - target.x;
+  let dy = y - target.y;
+  let distance = sqrt(dx*dx + dy*dy);
+  if (distance < target.radius * 0.5) { // tighter radius for accuracy
+    registerHit();
+  } else {
+    registerMiss();
+  }
+}
+
+// ===================
+// 4. Paint Splats
+// ===================
+function drawSplats() {
+  for (let s of splats) {
+    fill(s.color);
+    noStroke();
+    ellipse(s.x, s.y, s.radius + random(-5,5), s.radius + random(-5,5)); // roundy blobs
+    s.life -= 0.02;
+  }
+  splats = splats.filter(s => s.life > 0);
+}
+
+// ===================
+// 5. Fun Sound Effects
+// ===================
+let hitSounds = [loadSound('hit1.mp3'), loadSound('hit2.mp3'), loadSound('hit3.mp3')];
+let missSounds = [loadSound('miss1.mp3'), loadSound('miss2.mp3')];
+let menuClickSound = loadSound('click.mp3');
+
+function registerHit() {
+  totalHits++;
+  prismDemand++;
+  if (prismDemand > maxPrism) maxPrism = prismDemand;
+  let s = hitSounds[int(random(0, hitSounds.length))];
+  s.play();
+  spawnSplat(target.x, target.y);
+  moveTargetRandom();
+}
+
+function registerMiss() {
+  totalMisses++;
+  let s = missSounds[int(random(0, missSounds.length))];
+  s.play();
+}
+
+// ===================
+// 6. Spacebar / Zero Prism Logic
+// ===================
+function keyPressed() {
+  if (key === ' ') {
+    if (prismDemand > 0) {
+      prismDemand--;
+    } else {
+      // flip direction
+      if (mode === "convergence") {
+        redTargetOffset += stepSize;
+        greenTargetOffset -= stepSize;
+      } else if (mode === "divergence") {
+        redTargetOffset -= stepSize;
+        greenTargetOffset += stepSize;
+      }
+    }
+  }
+}
+
+// ===================
+// 7. Landing Page Fit
+// ===================
+function setupLandingPage() {
+  createCanvas(windowWidth, windowHeight);
+  landingTitleFontSize = min(windowWidth / 15, 80);
+  // redraw background splats to fit window
+  spawnLandingSplatBackground();
+}
+
+function spawnLandingSplatBackground() {
+  landingSplats = [];
+  for (let i=0;i<50;i++){
+    landingSplats.push({
+      x: random(width),
+      y: random(height/2),
+      radius: random(20,60),
+      color: color(random(255), random(255), random(255), 180)
+    });
+  }
+}
