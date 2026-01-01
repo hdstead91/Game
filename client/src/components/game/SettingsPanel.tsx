@@ -4,6 +4,7 @@ import { useAudio } from "@/lib/stores/useAudio";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 function SplatDecor({ color, size, top, left, right, bottom }: { 
   color: string; 
@@ -171,45 +172,75 @@ export function SettingsPanel() {
           </Select>
         </SettingRow>
 
-        <div style={{
-          background: "rgba(124,255,107,0.15)",
-          borderRadius: "10px",
-          padding: "8px 10px",
-        }}>
-          <div style={{
-            fontSize: "12px",
-            fontWeight: "700",
-            color: "#7CFF6B",
-            marginBottom: "6px",
-            textShadow: "1px 1px 0 rgba(0,0,0,0.5)",
-          }}>
-            Target Sizes (select multiple)
-          </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
-            {sizeOptions.map((opt) => {
-              const isSelected = selectedSizes.includes(opt.value);
-              return (
-                <button
-                  key={opt.value}
-                  onClick={() => handleToggleSize(opt.value)}
-                  style={{
-                    padding: "4px 8px",
-                    fontSize: "11px",
-                    fontWeight: "700",
-                    background: isSelected ? "#7CFF6B" : "rgba(124,255,107,0.2)",
-                    border: `2px solid ${isSelected ? "#7CFF6B" : "rgba(124,255,107,0.5)"}`,
-                    borderRadius: "6px",
-                    color: isSelected ? "#000" : "#7CFF6B",
-                    cursor: "pointer",
-                    transition: "all 0.15s",
-                  }}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <SettingRow label="Target Sizes" color="#7CFF6B" bgColor="rgba(124,255,107,0.15)">
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                className="text-white font-bold"
+                style={{
+                  width: "100%",
+                  background: "rgba(124,255,107,0.25)",
+                  border: "2px solid #7CFF6B",
+                  borderRadius: "8px",
+                  padding: "8px 12px",
+                  fontSize: "14px",
+                  textAlign: "left",
+                  cursor: "pointer",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <span>{selectedSizes.length === 1 
+                  ? sizeOptions.find(o => o.value === selectedSizes[0])?.label 
+                  : `${selectedSizes.length} sizes`}</span>
+                <span style={{ opacity: 0.7 }}>▼</span>
+              </button>
+            </PopoverTrigger>
+            <PopoverContent 
+              style={{
+                background: "rgba(40,35,60,0.98)",
+                border: "2px solid #7CFF6B",
+                borderRadius: "8px",
+                padding: "8px",
+                minWidth: "180px",
+              }}
+            >
+              {sizeOptions.map((opt) => {
+                const isSelected = selectedSizes.includes(opt.value);
+                return (
+                  <div
+                    key={opt.value}
+                    onClick={() => handleToggleSize(opt.value)}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      padding: "6px 8px",
+                      cursor: "pointer",
+                      borderRadius: "4px",
+                      background: isSelected ? "rgba(124,255,107,0.2)" : "transparent",
+                    }}
+                  >
+                    <div style={{
+                      width: "16px",
+                      height: "16px",
+                      border: `2px solid #7CFF6B`,
+                      borderRadius: "3px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      background: isSelected ? "#7CFF6B" : "transparent",
+                    }}>
+                      {isSelected && <span style={{ color: "#000", fontSize: "12px", fontWeight: "bold" }}>✓</span>}
+                    </div>
+                    <span style={{ color: "#fff", fontSize: "14px" }}>{opt.label === "XS" ? "Extra Small" : opt.label === "S" ? "Small" : opt.label === "MS" ? "Medium-Small" : opt.label === "M" ? "Medium" : opt.label === "ML" ? "Medium-Large" : opt.label === "L" ? "Large" : "Extra Large"}</span>
+                  </div>
+                );
+              })}
+            </PopoverContent>
+          </Popover>
+        </SettingRow>
 
         <SettingRow label="Session Time" color="#FFE066" bgColor="rgba(255,224,102,0.15)">
           <Select value={sessionTime.toString()} onValueChange={handleSessionTimeChange}>
