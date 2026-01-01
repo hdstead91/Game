@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useVisionGame, GameMode, ColorMode, CursorColor } from "@/lib/stores/useVisionGame";
 import { useAudio } from "@/lib/stores/useAudio";
 import { Button } from "@/components/ui/button";
@@ -49,6 +50,12 @@ export function SettingsPanel() {
   } = useVisionGame();
   
   const { playClick, initAudio } = useAudio();
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  
+  const handleToggleAdvanced = () => {
+    playClick();
+    setShowAdvanced(!showAdvanced);
+  };
   
   const handleModeChange = (v: string) => {
     playClick();
@@ -199,29 +206,62 @@ export function SettingsPanel() {
             </SelectContent>
           </Select>
         </SettingRow>
-
-        <SettingRow label="Cursor Color (Antisuppression)" color="#B66BFF" bgColor="rgba(182,107,255,0.15)">
-          <Select value={cursorColor} onValueChange={handleCursorColorChange}>
-            <SelectTrigger 
-              className="text-white font-bold"
-              style={{
-                background: "rgba(182,107,255,0.25)",
-                border: "2px solid #B66BFF",
-                borderRadius: "8px",
-                padding: "8px 12px",
-                fontSize: "14px",
-              }}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="red">Red</SelectItem>
-              <SelectItem value="green">Green</SelectItem>
-              <SelectItem value="cyan">Cyan</SelectItem>
-            </SelectContent>
-          </Select>
-        </SettingRow>
       </div>
+
+      <button
+        onClick={handleToggleAdvanced}
+        style={{
+          width: "100%",
+          marginTop: "8px",
+          padding: "8px 12px",
+          fontSize: "12px",
+          fontWeight: "700",
+          background: "linear-gradient(135deg, rgba(182,107,255,0.3) 0%, rgba(255,107,157,0.3) 100%)",
+          border: "2px solid #B66BFF",
+          borderRadius: "10px",
+          color: "#fff",
+          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "6px",
+        }}
+      >
+        <span style={{ fontSize: "14px" }}>{showAdvanced ? "▼" : "▶"}</span>
+        Advanced Settings
+      </button>
+
+      {showAdvanced && (
+        <div style={{ 
+          marginTop: "8px",
+          padding: "10px",
+          background: "rgba(182,107,255,0.1)",
+          borderRadius: "10px",
+          border: "2px solid rgba(182,107,255,0.3)",
+        }}>
+          <SettingRow label="Cursor Color (Antisuppression)" color="#B66BFF" bgColor="rgba(182,107,255,0.15)">
+            <Select value={cursorColor} onValueChange={handleCursorColorChange}>
+              <SelectTrigger 
+                className="text-white font-bold"
+                style={{
+                  background: "rgba(182,107,255,0.25)",
+                  border: "2px solid #B66BFF",
+                  borderRadius: "8px",
+                  padding: "8px 12px",
+                  fontSize: "14px",
+                }}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="red">Red</SelectItem>
+                <SelectItem value="green">Green</SelectItem>
+                <SelectItem value="cyan">Cyan</SelectItem>
+              </SelectContent>
+            </Select>
+          </SettingRow>
+        </div>
+      )}
 
       <Button 
         onClick={handleStartGame} 
