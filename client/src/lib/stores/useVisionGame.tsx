@@ -23,6 +23,7 @@ interface VisionGameState {
   colorMode: ColorMode;
   cursorColor: CursorColor;
   prismDemand: number;
+  selectedSizes: number[];
   targetScale: number;
   sessionTime: number;
   pxPerPD: number;
@@ -39,7 +40,7 @@ interface VisionGameState {
   setColorMode: (colorMode: ColorMode) => void;
   setCursorColor: (cursorColor: CursorColor) => void;
   setPrismDemand: (demand: number) => void;
-  setTargetScale: (scale: number) => void;
+  toggleTargetSize: (size: number) => void;
   setSessionTime: (time: number) => void;
   
   startGame: () => void;
@@ -64,6 +65,7 @@ export const useVisionGame = create<VisionGameState>()(
     colorMode: "red-green",
     cursorColor: "red",
     prismDemand: 0,
+    selectedSizes: [1.4],
     targetScale: 1.4,
     sessionTime: 120,
     pxPerPD: 6,
@@ -80,7 +82,13 @@ export const useVisionGame = create<VisionGameState>()(
     setColorMode: (colorMode) => set({ colorMode }),
     setCursorColor: (cursorColor) => set({ cursorColor }),
     setPrismDemand: (prismDemand) => set({ prismDemand }),
-    setTargetScale: (targetScale) => set({ targetScale }),
+    toggleTargetSize: (size) => set((state) => {
+      const sizes = state.selectedSizes.includes(size)
+        ? state.selectedSizes.filter(s => s !== size)
+        : [...state.selectedSizes, size];
+      if (sizes.length === 0) return state;
+      return { selectedSizes: sizes };
+    }),
     setSessionTime: (sessionTime) => set({ sessionTime }),
     
     startGame: () => set({ 
@@ -108,7 +116,7 @@ export const useVisionGame = create<VisionGameState>()(
     }),
     
     moveTarget: (canvasWidth, canvasHeight) => {
-      const { prismDemand, pxPerPD } = get();
+      const { prismDemand, pxPerPD, selectedSizes } = get();
       const separation = prismDemand * pxPerPD;
       const basePadding = 50;
       const horizontalPadding = basePadding + separation;
@@ -123,7 +131,9 @@ export const useVisionGame = create<VisionGameState>()(
       const x = minX + Math.random() * (maxX - minX);
       const y = minY + Math.random() * (maxY - minY);
       
-      set({ target: { x, y } });
+      const newScale = selectedSizes[Math.floor(Math.random() * selectedSizes.length)];
+      
+      set({ target: { x, y }, targetScale: newScale });
     },
     
     addSplat: (x, y, isHit) => {
