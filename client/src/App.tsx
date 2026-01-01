@@ -1,6 +1,4 @@
-import { useEffect } from "react";
 import { useVisionGame } from "./lib/stores/useVisionGame";
-import { useAudio } from "./lib/stores/useAudio";
 import { VisionCanvas } from "./components/game/VisionCanvas";
 import { SettingsPanel } from "./components/game/SettingsPanel";
 import { SplatterBackground } from "./components/game/SplatterBackground";
@@ -9,36 +7,12 @@ import "@fontsource/inter";
 
 function App() {
   const { phase } = useVisionGame();
-  const { setHitSounds, setMissSound, setSuccessSound, setClickSound } = useAudio();
-
-  useEffect(() => {
-    const hitSoundsToLoad = [
-      new Audio("/sounds/hit.mp3"),
-      new Audio("/sounds/hit.mp3"),
-      new Audio("/sounds/hit.mp3"),
-    ];
-    hitSoundsToLoad.forEach(sound => { sound.volume = 0.5; });
-    setHitSounds(hitSoundsToLoad);
-
-    const missSound = new Audio("/sounds/hit.mp3");
-    missSound.volume = 0.3;
-    missSound.playbackRate = 0.6;
-    setMissSound(missSound);
-
-    const successSound = new Audio("/sounds/success.mp3");
-    successSound.volume = 0.5;
-    setSuccessSound(successSound);
-
-    const clickSound = new Audio("/sounds/hit.mp3");
-    clickSound.volume = 0.2;
-    setClickSound(clickSound);
-  }, [setHitSounds, setMissSound, setSuccessSound, setClickSound]);
 
   return (
     <div 
       style={{ 
         width: '100vw', 
-        height: '100vh', 
+        minHeight: '100vh', 
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -46,7 +20,7 @@ function App() {
         gap: '24px',
         background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #1a1a2e 100%)',
         position: 'relative',
-        overflow: 'hidden'
+        padding: '20px 0',
       }}
     >
       {phase === "menu" && <SplatterBackground />}
@@ -56,13 +30,16 @@ function App() {
       {phase === "menu" && (
         <div style={{ 
           display: 'flex', 
-          gap: '30px', 
+          flexDirection: 'column',
+          gap: '20px', 
           alignItems: 'center',
           zIndex: 10,
+          maxHeight: '90vh',
+          overflow: 'auto',
         }}>
           <div style={{
-            width: 700,
-            height: 500,
+            width: 'min(500px, 90vw)',
+            height: 'min(350px, 45vh)',
             background: 'linear-gradient(135deg, rgba(200,200,200,0.9) 0%, rgba(180,180,180,0.9) 100%)',
             border: '4px solid #FF6B9D',
             borderRadius: '24px',

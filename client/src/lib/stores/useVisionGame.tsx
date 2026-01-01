@@ -58,7 +58,7 @@ export const useVisionGame = create<VisionGameState>()(
   subscribeWithSelector((set, get) => ({
     phase: "menu",
     mode: "convergence",
-    colorMode: "red-cyan",
+    colorMode: "red-green",
     prismDemand: 0,
     targetScale: 1.0,
     sessionTime: 60,

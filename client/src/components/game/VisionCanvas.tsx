@@ -333,14 +333,22 @@ export function VisionCanvas() {
       mousePos.current = { x, y };
       
       const currentPhase = useVisionGame.getState().phase;
+      const exitBtn = exitButtonRef.current;
+      const overExitBtn = x >= exitBtn.x && x <= exitBtn.x + exitBtn.w &&
+                          y >= exitBtn.y && y <= exitBtn.y + exitBtn.h;
+      
       if (currentPhase === "playing") {
-        const overTopBar = y < 55;
-        
-        if (overTopBar) {
+        if (overExitBtn) {
           canvas.style.cursor = "pointer";
+        } else if (y < 55) {
+          canvas.style.cursor = "default";
         } else {
           canvas.style.cursor = "none";
         }
+      } else if (currentPhase === "ended") {
+        canvas.style.cursor = "pointer";
+      } else {
+        canvas.style.cursor = "default";
       }
     };
 
@@ -393,7 +401,7 @@ export function VisionCanvas() {
       const dy = clickY - target.y;
       const distance = Math.sqrt(dx * dx + dy * dy);
       
-      const hitRadius = 15 * targetScale;
+      const hitRadius = 10 * targetScale;
       
       if (distance < hitRadius) {
         const { increasePrismDemand } = useVisionGame.getState();
@@ -476,7 +484,9 @@ export function VisionCanvas() {
 
         drawHudPanel(ctx, state, remaining);
 
-        drawPaintballAimer(ctx, mousePos.current.x, mousePos.current.y);
+        if (mousePos.current.y >= 55) {
+          drawPaintballAimer(ctx, mousePos.current.x, mousePos.current.y);
+        }
       }
 
       animationRef.current = requestAnimationFrame(render);
