@@ -333,6 +333,8 @@ export function VisionCanvas() {
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      
       const scaleX = CANVAS_WIDTH / rect.width;
       const scaleY = CANVAS_HEIGHT / rect.height;
       const x = (e.clientX - rect.left) * scaleX;
@@ -340,17 +342,21 @@ export function VisionCanvas() {
       mousePos.current = { x, y };
       
       const currentPhase = useVisionGame.getState().phase;
-      const exitBtn = exitButtonRef.current;
-      const fsBtn = fullscreenButtonRef.current;
-      const overExitBtn = x >= exitBtn.x && x <= exitBtn.x + exitBtn.w &&
-                          y >= exitBtn.y && y <= exitBtn.y + exitBtn.h;
-      const overFsBtn = x >= fsBtn.x && x <= fsBtn.x + fsBtn.w &&
-                        y >= fsBtn.y && y <= fsBtn.y + fsBtn.h;
       
       if (currentPhase === "playing") {
+        const exitBtn = exitButtonRef.current;
+        const fsBtn = fullscreenButtonRef.current;
+        
+        const overExitBtn = exitBtn.w > 0 && 
+                            x >= exitBtn.x && x <= exitBtn.x + exitBtn.w &&
+                            y >= exitBtn.y && y <= exitBtn.y + exitBtn.h;
+        const overFsBtn = fsBtn.w > 0 &&
+                          x >= fsBtn.x && x <= fsBtn.x + fsBtn.w &&
+                          y >= fsBtn.y && y <= fsBtn.y + fsBtn.h;
+        
         if (overExitBtn || overFsBtn) {
           canvas.style.cursor = "pointer";
-        } else if (y < 44) {
+        } else if (y < 50) {
           canvas.style.cursor = "default";
         } else {
           canvas.style.cursor = "none";
