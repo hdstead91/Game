@@ -393,7 +393,7 @@ export function VisionCanvas() {
       const dy = clickY - target.y;
       const distance = Math.sqrt(dx * dx + dy * dy);
       
-      const hitRadius = 25 * targetScale;
+      const hitRadius = 15 * targetScale;
       
       if (distance < hitRadius) {
         const { increasePrismDemand } = useVisionGame.getState();
