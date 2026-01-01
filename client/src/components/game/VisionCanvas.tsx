@@ -2,8 +2,8 @@ import { useRef, useEffect, useCallback } from "react";
 import { useVisionGame } from "@/lib/stores/useVisionGame";
 import { useAudio } from "@/lib/stores/useAudio";
 
-const CANVAS_WIDTH = 800;
-const CANVAS_HEIGHT = 600;
+const CANVAS_WIDTH = 1000;
+const CANVAS_HEIGHT = 700;
 const DPR = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
 
 function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -25,6 +25,7 @@ export function VisionCanvas() {
   const animationRef = useRef<number | null>(null);
   const mousePos = useRef({ x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2 });
   const gameEndedRef = useRef(false);
+  const fullscreenButtonRef = useRef({ x: 0, y: 0, w: 0, h: 0 });
   
   const phase = useVisionGame((state) => state.phase);
   const endGame = useVisionGame((state) => state.endGame);
@@ -211,6 +212,22 @@ export function VisionCanvas() {
     ctx.fillStyle = "#FF6B6B";
     ctx.fillText(`${state.misses} miss`, cols[4], textY);
     
+    const fsBtnX = CANVAS_WIDTH - 140;
+    const fsBtnY = 8;
+    const fsBtnW = 60;
+    const fsBtnH = 28;
+    fullscreenButtonRef.current = { x: fsBtnX, y: fsBtnY, w: fsBtnW, h: fsBtnH };
+    
+    ctx.fillStyle = "#6B5BFF";
+    drawRoundedRect(ctx, fsBtnX, fsBtnY, fsBtnW, fsBtnH, 6);
+    ctx.fill();
+    
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 11px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("FULL", fsBtnX + fsBtnW / 2, fsBtnY + fsBtnH / 2);
+    
     const exitBtnX = CANVAS_WIDTH - 70;
     const exitBtnY = 8;
     const exitBtnW = 60;
@@ -322,11 +339,14 @@ export function VisionCanvas() {
       
       const currentPhase = useVisionGame.getState().phase;
       const exitBtn = exitButtonRef.current;
+      const fsBtn = fullscreenButtonRef.current;
       const overExitBtn = x >= exitBtn.x && x <= exitBtn.x + exitBtn.w &&
                           y >= exitBtn.y && y <= exitBtn.y + exitBtn.h;
+      const overFsBtn = x >= fsBtn.x && x <= fsBtn.x + fsBtn.w &&
+                        y >= fsBtn.y && y <= fsBtn.y + fsBtn.h;
       
       if (currentPhase === "playing") {
-        if (overExitBtn) {
+        if (overExitBtn || overFsBtn) {
           canvas.style.cursor = "pointer";
         } else if (y < 44) {
           canvas.style.cursor = "default";
@@ -374,6 +394,17 @@ export function VisionCanvas() {
       if (clickX >= exitBtn.x && clickX <= exitBtn.x + exitBtn.w &&
           clickY >= exitBtn.y && clickY <= exitBtn.y + exitBtn.h) {
         resetGame();
+        return;
+      }
+      
+      const fsBtn = fullscreenButtonRef.current;
+      if (clickX >= fsBtn.x && clickX <= fsBtn.x + fsBtn.w &&
+          clickY >= fsBtn.y && clickY <= fsBtn.y + fsBtn.h) {
+        if (document.fullscreenElement) {
+          document.exitFullscreen();
+        } else {
+          document.documentElement.requestFullscreen();
+        }
         return;
       }
       
